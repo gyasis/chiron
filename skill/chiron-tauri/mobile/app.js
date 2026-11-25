@@ -340,19 +340,28 @@ async function renderActivity() {
   ACT_BUSY = false;
 }
 function curPane() { return Math.round(pane.scrollLeft / pane.clientWidth); }
+// The server answers with an ETag and 'no-cache', so a plain fetch revalidates and gets a 304 when
+// nothing changed. The time limit covers only the wait for response headers: a slow link that is
+// still delivering the body is not cut off.
+async function fetchHeaders(url, ms) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  try { return await fetch(url, { cache: 'no-cache', signal: ac.signal }); }
+  catch (e) { throw ac.signal.aborted ? new Error('no answer in ' + (ms / 1000) + ' s') : e; }
+  finally { clearTimeout(t); }
+}
 async function loadLibrary() {
   let why = '';
   try {
     let d = null;
     for (const wait of [0, 1500, 4000]) {      // a dropped first request (network still waking) must not strand the phone offline
       if (wait) await new Promise(r => setTimeout(r, wait));
-      try { const r = await fetch(idxUrl() + '?' + Date.now()); if (!r.ok) throw new Error('HTTP ' + r.status); d = await r.json(); break; }
+      try { const r = await fetchHeaders(idxUrl(), 8000); if (!r.ok) throw new Error('HTTP ' + r.status); d = await r.json(); break; }
       catch (e) { why = String(e && e.message || e); }
     }
     if (!d) throw new Error(why);
     LESSONS = d.lessons || []; SERVER_DOWN = false;
     try { localStorage.setItem('chiron.idx', JSON.stringify(LESSONS.filter(l => l.ready))); } catch (e) {}
-    try { const c = await (await fetch(LIB + '/library/library.config.json?' + Date.now())).json();
+    try { const c = await (await fetchHeaders(LIB + '/library/library.config.json', 8000)).json();
       TAGSTYLE = (c.facets && c.facets.tags && c.facets.tags.styles) || {}; localStorage.setItem('chiron.tagstyle', JSON.stringify(TAGSTYLE));
       SOURCES = c.sources || {}; localStorage.setItem('chiron.sources', JSON.stringify(SOURCES)); } catch (e) {}
     document.getElementById('offbanner').style.display = 'none';
@@ -393,7 +402,10 @@ function offlineSrc(slug) { const o = OFFLINE[slug]; const base = isAndroid ? 'h
 function lessonSrc(l, slug, up, hash) { return ((up || !OFFLINE[slug]) ? LIB + '/lessons/' + l.id + '/lesson.html?inapp=1' : offlineSrc(slug)) + (hash || ''); }
 async function openLesson(slug, hash, rawId) {   // hash: e.g. '#t=42' from an Ask citation; rawId: the nested library id, if known
   const l = LESSONS.find(x => slugOf(x.id) === slug) || { id: rawId || slug, title: slug, clips: 0 };
-  const up = await libReachable();
+  // A saved copy that matches the computer's copy opens from the phone at once. Only a lesson with no
+  // saved copy, or a stale one, waits on the reachability probe and streams.
+  const fresh = !!OFFLINE[slug] && !isStale(l);
+  const up = fresh ? false : await libReachable();
   const streaming = up || !OFFLINE[slug];
   document.getElementById('l-title').textContent = l.title.replace(/^Chiron\s*·\s*/, '');
   const tag = document.getElementById('l-mode');

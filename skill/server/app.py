@@ -23,6 +23,7 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI, File, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -1122,6 +1123,30 @@ def _wrote_lesson(j: dict) -> bool:
 
 
 app = FastAPI(title="Chiron generate-server")
+
+# Text gzips 5-10x, which matters when the phone reaches this server over a slow tunnel.
+# Media, images and .chiron bundles are already compressed, so they pass through as they are.
+# A Range call must get the exact bytes it names (audio seeking), so it also passes through.
+# Starlette itself never compresses SSE.
+_GZIP_SKIP_EXT = (".mp3", ".mp4", ".m4a", ".wav", ".ogg", ".webm", ".mkv", ".png", ".jpg",
+                  ".jpeg", ".webp", ".gif", ".avif", ".woff", ".woff2", ".zip", ".gz", ".chiron")
+
+
+class _TextGZip:
+    def __init__(self, app_):
+        self.gzip = GZipMiddleware(app_, minimum_size=1024, compresslevel=6)
+        self.plain = app_
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            path = scope.get("path", "").lower()
+            if path.endswith(_GZIP_SKIP_EXT) or any(k == b"range" for k, _ in scope.get("headers", [])):
+                await self.plain(scope, receive, send)
+                return
+        await self.gzip(scope, receive, send)
+
+
+app.add_middleware(_TextGZip)
 # 127.0.0.1-only server; allow the library app to call it whichever local origin it's served from.
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 

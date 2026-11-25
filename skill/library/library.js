@@ -82,7 +82,7 @@ function wizRenderImgs(){
 async function boot(){
   try {
     CONFIG = await (await fetch(U('library.config.json'))).json();
-    LESSONS = (await (await fetch(U('library.index.json?'+Date.now()))).json()).lessons;
+    LESSONS = (await (await fetch(U('library.index.json'),{cache:'no-cache'})).json()).lessons;
   } catch (e) {
     // Can't reach the server (most often: the box's LAN IP changed). Tell the user + point at ⚙ Server.
     const where = HOST || location.origin;
@@ -551,7 +551,7 @@ const LIB = {
     }catch(e){ setTimeout(()=>LIB._poll(jid), 4000); } },
 
   /* ---- Staging: accept → publish, send-back → regenerate ---- */
-  async reload(){ try{ LESSONS=(await (await fetch(U('library.index.json?'+Date.now()))).json()).lessons;
+  async reload(){ try{ LESSONS=(await (await fetch(U('library.index.json'),{cache:'no-cache'})).json()).lessons;
     Object.keys(LMAP).forEach(k=>delete LMAP[k]); LESSONS.forEach(l=>{ if(l.ready) LMAP[slugOf(l.id)]=l; }); renderAll(); }catch(e){} },
   async accept(slug){ try{ const r=await (await fetch(API+'/accept/'+slug,{method:'POST'})).json();
     if(r.ok) LIB.reload(); else alert('Accept failed'); }catch(e){ alert('Accept failed: '+e.message); } },
