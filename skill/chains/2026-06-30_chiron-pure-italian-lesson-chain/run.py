@@ -168,10 +168,20 @@ async def llm(md, prompt, user_input="go"):
     return await ledger.chain_call("chain:2026-06-30_chiron-pure-italian-lesson-chain", md, instr, user_input, chain.process_prompt_async)
 
 
+_CLAUDE_API_AUTH_VARS = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")   # any of these makes `claude -p` use API auth instead of the subscription login
+
+
+def claude_env() -> dict:
+    """The environment for the `claude -p` subprocess: a copy of os.environ without the variables that force API-key auth
+    (PromptChain's import sets a placeholder ANTHROPIC_API_KEY). os.environ itself is left untouched."""
+    return {k: v for k, v in os.environ.items() if k not in _CLAUDE_API_AUTH_VARS}
+
+
 def claude_p(prompt: str) -> str:
-    """Headless Claude Code (strong Claude — Opus/Sonnet) as a function step (D4d). Prompt via stdin."""
+    """Headless Claude Code (strong Claude — Opus/Sonnet) as a function step (D4d). Prompt via stdin; runs on the
+    subscription login (see claude_env)."""
     r = subprocess.run(["claude", "-p", "--dangerously-skip-permissions"],
-                       input=prompt, capture_output=True, text=True, timeout=600)
+                       input=prompt, capture_output=True, text=True, timeout=600, env=claude_env())
     out = (r.stdout or "").strip()
     if r.returncode != 0 or not out:
         detail = ((r.stderr or "").strip() or out)[:300]
@@ -401,6 +411,17 @@ def _rich_blob(sec: dict) -> str:
     return " ".join(parts)
 
 
+_EM_SPAN_RE = re.compile(r"<em>.*?</em>", re.I | re.S)
+
+
+def _italian_prose(sec: dict) -> str:
+    """The Italian-language fields (introHtml, pearl `it`) with every <em>…</em> span removed: text inside <em> is already
+    cited, and the quoted labels it may hold (<em>campo 'Intervento'</em>) are not bare citations. The English fields
+    (vocab notes, pearl `en`) are excluded: a single-quoted English word there is a gloss, not Italian."""
+    parts = [sec.get("introHtml", "") or ""] + [(p.get("it", "") or "") for p in (sec.get("pearls") or [])]
+    return _EM_SPAN_RE.sub(" ", " ".join(parts))
+
+
 def sec_valid(s):
     """Rich validator — returns the list of issues fed into json_with_repair's ## PROBLEMS re-prompt."""
     iss = []
@@ -420,9 +441,9 @@ def sec_valid(s):
                    "as <em>Italian text</em>, never as <em {{...}}> or an empty <em>")
     if "<strong>" not in (s.get("introHtml") or ""):
         iss.append("introHtml must <strong>-define the section's key term on first mention")
-    bare = [w for w in BARE_QUOTE_RE.findall(blob) if w.lower() not in _EN_GLOSS]   # ignore English glosses (translations), flag only bare ITALIAN citations
+    bare = [w for w in BARE_QUOTE_RE.findall(_italian_prose(s)) if w.lower() not in _EN_GLOSS]   # Italian fields only; ignore English glosses
     if len(bare) > 2:
-        iss.append(f"bare-quoted Italian in English prose ({bare[:3]}) — wrap Italian in <em>…</em>, not '…'")
+        iss.append(f"bare-quoted Italian in an Italian field ({bare[:3]}) — wrap Italian in <em>…</em>, not '…'")
     short_notes = [v.get("slug") or v.get("it") for v in vocab
                    if len(_strip_tags(v.get("note") or "").split()) < 6]
     if short_notes:

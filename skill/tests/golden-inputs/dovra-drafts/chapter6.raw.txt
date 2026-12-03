@@ -1,0 +1,140 @@
+{
+  "id": "chapter-6",
+  "title": "6 Le parole del modulo: campo, ruolo, operatore",
+  "titleEn": "The words of the form: campo, ruolo, operatore",
+  "introHtml": "Allora, Gyasi — oggi impariamo le <strong>parole del modulo</strong>, cioè il lessico che serve per compilare il libretto senza sbagliare. Il <em>campo</em> è lo spazio dove scrivi (per esempio il <em>campo 'Intervento'</em>), il <em>ruolo</em> è la tua posizione (primo o secondo <em>operatore</em>), e la <em>relativa tecnica</em> è la tecnica che corrisponde a quell'intervento. Attento: <em>campo</em> non è «field» in senso agricolo, e <em>operatore</em> non è «operator» al telefono — qui è chi opera in sala. E ricorda: <em>in tal caso</em> significa «in that case», non «in that castle»!",
+  "introEn": "So, Gyasi — today we learn the words of the form, that is, the vocabulary you need to fill in the logbook without mistakes. The campo is the space where you write (for example the 'Operation' field), the ruolo is your position (first or second operator), and the relativa tecnica is the technique that corresponds to that operation. Careful: campo is not 'field' in the agricultural sense, and operatore is not 'operator' on the phone — here it's whoever operates in the OR. And remember: in tal caso means 'in that case', not 'in that castle'!",
+  "vocab": [
+    {
+      "slug": "campo-modulo",
+      "it": "il campo",
+      "en": "the field (on a form)",
+      "note": "On a form, <em>il campo</em> is the box you fill in — <em>il campo 'Intervento'</em> is where you write the operation, not a field of wheat."
+    },
+    {
+      "slug": "ruolo-libretto",
+      "it": "il ruolo",
+      "en": "the role / position",
+      "note": "In the logbook <em>il ruolo</em> is your position in the operation — <em>primo operatore</em> or <em>secondo operatore</em> — not a theatrical role."
+    },
+    {
+      "slug": "primo-operatore",
+      "it": "primo operatore",
+      "en": "first operator (lead surgeon)",
+      "note": "The surgeon who performs the main part of the operation — <em>primo operatore</em> — is written first in the logbook."
+    },
+    {
+      "slug": "secondo-operatore",
+      "it": "secondo operatore",
+      "en": "second operator (assistant)",
+      "note": "You write <em>secondo operatore</em> when you assisted the senior colleague — <em>se si è stati affiancati al collega senior</em>."
+    },
+    {
+      "slug": "relativa-tecnica",
+      "it": "la relativa tecnica",
+      "en": "the corresponding technique",
+      "note": "<em>La relativa tecnica</em> means the technique that goes with that operation — <em>la relativa tecnica anestesiologica</em> is the anaesthetic method used."
+    },
+    {
+      "slug": "in-tal-caso",
+      "it": "in tal caso",
+      "en": "in that case",
+      "note": "A formal way to say 'if so' — <em>in tal caso specificare la procedura più complessa</em> means 'in that case, state the most complex procedure'."
+    },
+    {
+      "slug": "esclusivamente",
+      "it": "esclusivamente",
+      "en": "exclusively / only",
+      "note": "Stronger than <em>solo</em>: <em>esclusivamente il formato Excel</em> means 'only the Excel format, nothing else'."
+    },
+    {
+      "slug": "apposita-cartella",
+      "it": "l'apposita cartella",
+      "en": "the designated folder",
+      "note": "<em>Apposita</em> means 'specially set aside for this' — <em>l'apposita cartella</em> is the folder the professor created just for the logbooks."
+    },
+    {
+      "slug": "attestati-partecipazione",
+      "it": "gli attestati di partecipazione",
+      "en": "attendance certificates",
+      "note": "The paper proof you attended a course — <em>gli attestati di partecipazione</em> go in the folder with the training events."
+    },
+    {
+      "slug": "eventi-formativi",
+      "it": "gli eventi formativi",
+      "en": "training events",
+      "note": "Conferences, courses, workshops — <em>gli eventi formativi</em> are the activities you log under professional development."
+    }
+  ],
+  "pearls": [
+    {
+      "slug": "campo-vs-ruolo",
+      "it": "<strong>Il campo</strong> e <strong>il ruolo</strong> sembrano simili, ma non lo sono. <em>Il campo</em> è lo spazio fisico del modulo dove scrivi: <em>«Nel campo 'Intervento' va specificato l'intervento chirurgico»</em>. <em>Il ruolo</em>, invece, è la tua posizione in quella operazione: <em>primo operatore</em> o <em>secondo operatore</em>. Quindi: il campo è DOVE scrivi, il ruolo è COSA sei. Attenzione all'errore classico: non scrivere <em>«il campo è secondo operatore»</em> — il campo non è una persona!",
+      "en": "The field and the role seem similar, but they're not. The field is the physical space on the form where you write: 'In the Operation field, state the surgical operation.' The role, instead, is your position in that operation: first or second operator. So: the field is WHERE you write, the role is WHAT you are. Watch the classic mistake: don't write 'the field is second operator' — a field isn't a person!"
+    },
+    {
+      "slug": "relativa-tecnica-spiegata",
+      "it": "<strong>La relativa tecnica</strong> è la tecnica che «corrisponde» all'intervento. <em>Relativa</em> viene da <em>relativo a</em> = «relating to». Quando leggi <em>«l'intervento eseguito e la relativa tecnica anestesiologica»</em>, capisci che devi scrivere due cose: l'operazione e la tecnica che l'ha accompagnata. Non è una tecnica qualsiasi — è QUELLA tecnica, quella di quell'intervento. In inglese diremmo «the corresponding technique». Errore da evitare: tradurre <em>relativa</em> con «relative» — in italiano non significa «parente»!",
+      "en": "The relativa tecnica is the technique that 'corresponds' to the operation. Relativa comes from relativo a = 'relating to'. When you read 'the operation performed and the corresponding anaesthetic technique', you understand you must write two things: the operation and the technique that accompanied it. It's not just any technique — it's THAT technique, the one for that operation. In English we'd say 'the corresponding technique'. Mistake to avoid: translating relativa as 'relative' — in Italian it doesn't mean 'relative' (family member)!"
+    },
+    {
+      "slug": "in-tal-caso-esclusivamente",
+      "it": "Due paroline formali che il professore ama: <strong>in tal caso</strong> e <strong>esclusivamente</strong>. <em>In tal caso</em> = «in that case» — <em>«Secondo operatore, se si è stati affiancati al collega senior; in tal caso specificare la procedura più complessa»</em>. <em>Esclusivamente</em> = «only, and nothing else» — <em>«Dovrà essere utilizzato esclusivamente il formato Excel»</em>. Sono parole da libretto, non da bar: al bar diresti <em>«solo Excel»</em> e <em>«se è così»</em>. Nel modulo, invece, usi la versione formale. Ricorda: <em>esclusivamente</em> è più forte di <em>solo</em> — chiude la porta a ogni alternativa.",
+      "en": "Two formal little words the professor loves: in tal caso and esclusivamente. In tal caso = 'in that case' — 'Second operator, if you were paired with the senior colleague; in that case state the most complex procedure.' Esclusivamente = 'only, and nothing else' — 'Only the Excel format must be used.' They're logbook words, not bar words: at the bar you'd say 'solo Excel' and 'se è così'. On the form, though, you use the formal version. Remember: esclusivamente is stronger than solo — it closes the door on any alternative."
+    }
+  ],
+  "dialogue": {
+    "id": "chapter-6",
+    "turns": [
+      {
+        "who": "a",
+        "label": "Lucrezia",
+        "text": "Allora, Gyasi, guardiamo il modulo insieme. Nel campo «Intervento», cosa scrivi?",
+        "en": "So, Gyasi, let's look at the form together. In the 'Operation' field, what do you write?"
+      },
+      {
+        "who": "learner",
+        "label": "Tu",
+        "text": "Scrivo l'intervento chirurgico eseguito e la relativa tecnica anestesiologica.",
+        "en": "I write the surgical operation performed and the corresponding anaesthetic technique."
+      },
+      {
+        "who": "a",
+        "label": "Lucrezia",
+        "text": "Perfetto! E nel campo «Ruolo»? Sei primo o secondo operatore?",
+        "en": "Perfect! And in the 'Role' field? Are you first or second operator?"
+      },
+      {
+        "who": "learner",
+        "label": "Tu",
+        "text": "Secondo operatore, perché sono stato affiancato al collega senior.",
+        "en": "Second operator, because I was paired with the senior colleague."
+      },
+      {
+        "who": "a",
+        "label": "Lucrezia",
+        "text": "Bravo! E in tal caso cosa devi specificare?",
+        "en": "Well done! And in that case, what must you state?"
+      },
+      {
+        "who": "learner",
+        "label": "Tu",
+        "text": "In tal caso devo specificare la procedura più complessa.",
+        "en": "In that case I must state the most complex procedure."
+      },
+      {
+        "who": "a",
+        "label": "Lucrezia",
+        "text": "Esatto. E ricorda: dovrà essere utilizzato esclusivamente il formato Excel, e gli attestati vanno nell'apposita cartella.",
+        "en": "Exactly. And remember: only the Excel format must be used, and the certificates go in the designated folder."
+      }
+    ]
+  },
+  "stories": [
+    {
+      "id": "chapter-6",
+      "it": "Ieri sera ero seduta al tavolo con il mio quaderno, e pensavo a te, Gyasi. Immagina la scena: il professore apre il libretto, scorre con il dito fino al campo «Intervento», e si ferma. «Qui — dice — ci va la relativa tecnica, non una tecnica qualsiasi». E io ho pensato: quante parole piccole, ma quante cose dicono. Il campo, il ruolo, l'operatore… ognuna è una porta che si apre sul lavoro vero. Tu, piano piano, stai imparando a leggere quelle porte.",
+      "en": "Last night I was sitting at the table with my notebook, and I was thinking of you, Gyasi. Picture the scene: the professor opens the logbook, runs his finger down to the 'Operation' field, and stops. 'Here — he says — goes the corresponding technique, not just any technique.' And I thought: so many little words, but so many things they say. The field, the role, the operator… each one is a door that opens onto real work. You, slowly, are learning to read those doors."
+    }
+  ]
+}

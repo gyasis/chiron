@@ -1,0 +1,152 @@
+{
+  "id": "chapter-4",
+  "title": "4 Si è stati affiancati: il si impersonale",
+  "titleEn": "Si è stati affiancati: the impersonal si",
+  "introHtml": "Eccoci alla linea più insidiosa di tutto il libretto, Gyasi. Il <strong>si impersonale</strong> è quel <em>si</em> che non significa «sé stesso» e non significa «ci»: significa «qualcuno, in generale» — noi, tu, chiunque. Quando lo combini con <em>essere</em>, succede una cosa strana e bellissima: il participio o l'aggettivo che parla di persone va al <strong>plurale</strong>. Non <em>si è stato affiancato</em>, ma <em>si è stati affiancati</em>; non <em>si è stanco</em>, ma <em>si è stanchi</em>. Nella regola della prof: <em>«se si è gestita autonomamente la procedura»</em> — qui il participio resta singolare perché parla della procedura, non di te. Ma nella riga gemella, <em>«se si è stati affiancati al collega senior»</em>, il participio diventa plurale perché parla di persone. Attenzione all'errore classico: scrivere <em>si è stati affiancato</em> — suona come se una sola persona fosse stata messa accanto a sé stessa. Se il <em>si</em> è impersonale e il verbo è <em>essere</em>, pensa sempre «noi»: plurale.",
+  "introEn": "Here we are at the trickiest line in the whole logbook, Gyasi. The impersonal si is that si which doesn't mean 'oneself' and doesn't mean 'we/us': it means 'someone, in general' — us, you, anyone. When you combine it with essere, something strange and beautiful happens: the participle or adjective describing people goes plural. Not si è stato affiancato, but si è stati affiancati; not si è stanco, but si è stanchi. In the professor's rule: «se si è gestita autonomamente la procedura» — here the participle stays singular because it describes the procedure, not you. But in the twin line, «se si è stati affiancati al collega senior», the participle becomes plural because it describes people. Watch out for the classic mistake: writing si è stati affiancato — it sounds as if one person had been placed next to himself. If the si is impersonal and the verb is essere, always think 'we': plural.",
+  "vocab": [
+    {
+      "slug": "affiancare",
+      "it": "affiancare",
+      "en": "to pair (someone) with, to place alongside",
+      "note": "In the hospital, <em>affiancare</em> means pairing a junior with a senior — the senior stands at your side, literally <em>a fianco</em>."
+    },
+    {
+      "slug": "si-e-stati-affiancati",
+      "it": "si è stati affiancati",
+      "en": "one was paired / you were paired",
+      "note": "The impersonal <em>si</em> plus <em>essere</em> forces the participle plural — <em>stati</em>, <em>affiancati</em> — because it speaks about people in general."
+    },
+    {
+      "slug": "autonomamente",
+      "it": "autonomamente",
+      "en": "independently, on one's own",
+      "note": "Used in the rules to contrast working alone with being supervised: <em>gestita autonomamente</em> means you did it without help."
+    },
+    {
+      "slug": "in-tal-caso",
+      "it": "in tal caso",
+      "en": "in that case",
+      "note": "A formal connector the professor loves: <em>in tal caso</em> introduces what to do if the previous condition applies."
+    },
+    {
+      "slug": "procedura",
+      "it": "la procedura",
+      "en": "the procedure",
+      "note": "In the logbook, <em>procedura</em> is the medical act itself — what you did — while <em>intervento</em> is the surgery it belongs to."
+    },
+    {
+      "slug": "collega-senior",
+      "it": "il collega senior",
+      "en": "the senior colleague",
+      "note": "<em>Collega</em> is invariable in the plural (<em>i colleghi</em>, <em>le colleghe</em>), and <em>senior</em> stays English even in Italian hospital slang."
+    },
+    {
+      "slug": "si-e-stanchi",
+      "it": "si è stanchi",
+      "en": "one is tired / people are tired",
+      "note": "The same plural rule with an adjective: <em>dopo il turno di notte si è stanchi</em> — after the night shift, one is tired."
+    },
+    {
+      "slug": "gestire",
+      "it": "gestire",
+      "en": "to manage, to handle",
+      "note": "In the rules, <em>gestire la procedura</em> means to carry it out and take responsibility for it, not just to 'manage' in the English office sense."
+    },
+    {
+      "slug": "specificare",
+      "it": "specificare",
+      "en": "to state, to specify",
+      "note": "The professor writes <em>specificare la procedura più complessa</em> — state it precisely, don't just mention it."
+    },
+    {
+      "slug": "turno",
+      "it": "il turno",
+      "en": "the shift",
+      "note": "You already met <em>turni</em>; remember <em>sono di turno</em> means 'I'm on shift' — a phrase you'll say a hundred times in reparto."
+    }
+  ],
+  "pearls": [
+    {
+      "slug": "si-impersonale-essere-plurale",
+      "it": "**Il si impersonale con essere: perché il plurale.** Quando il <em>si</em> è impersonale e il verbo è <em>essere</em>, il participio o l'aggettivo che descrive persone va al <strong>plurale</strong>. Non è un capriccio: quel <em>si</em> contiene già un «noi» invisibile. Quindi <em>si è stati affiancati</em>, non <em>si è stato affiancato</em>; <em>si è stanchi</em>, non <em>si è stanco</em>; <em>si è pronti</em>, non <em>si è pronto</em>. Ma attenzione: se il participio descrive una cosa e non una persona, resta singolare — <em>«se si è gestita autonomamente la procedura»</em>: qui <em>gestita</em> concorda con <em>la procedura</em>, femminile singolare. La domanda da farsi è sempre: il participio parla di chi agisce, o dell'oggetto? Persone → plurale; cose → singolare.",
+      "en": "The impersonal si with essere: why plural. When si is impersonal and the verb is essere, the participle or adjective describing people goes plural. It's not a whim: that si already contains an invisible 'we'. So si è stati affiancati, not si è stato affiancato; si è stanchi, not si è stanco; si è pronti, not si è pronto. But careful: if the participle describes a thing and not a person, it stays singular — «se si è gestita autonomamente la procedura»: here gestita agrees with la procedura, feminine singular. Always ask: does the participle talk about who acts, or about the object? People → plural; things → singular."
+    },
+    {
+      "slug": "chi-e-il-si-cosa-vuol-dire",
+      "it": "**Cosa vuol dire «si è stati affiancati»?** Domanda e risposta, come facciamo noi. «Si è stati affiancati al collega senior» vuol dire che qualcuno, in generale — tu, io, chiunque faccia quel turno — è stato messo accanto a un senior. Il <em>si</em> non è un pronome riflessivo: non significa «loro hanno affiancato sé stessi». È un <strong>si impersonale</strong>: cancella la persona specifica e descrive una situazione generale. In inglese lo rendi con «you were paired» o «one was paired». E nota il contrasto con la riga vicina: <em>«se si è gestita autonomamente la procedura»</em> — lì il <em>si</em> è lo stesso, ma il participio è singolare perché parla della procedura. Stesso <em>si</em>, accordo diverso: dipende da cosa descrive il participio.",
+      "en": "What does «si è stati affiancati» mean? Question and answer, the way we do. «Si è stati affiancati al collega senior» means that someone, in general — you, me, anyone doing that shift — was placed alongside a senior. The si is not a reflexive pronoun: it doesn't mean 'they paired themselves'. It's an impersonal si: it erases the specific person and describes a general situation. In English you render it as 'you were paired' or 'one was paired'. And notice the contrast with the nearby line: «se si è gestita autonomamente la procedura» — there the si is the same, but the participle is singular because it describes the procedure. Same si, different agreement: it depends on what the participle describes."
+    },
+    {
+      "slug": "si-impersonale-vs-passivo",
+      "it": "**Si impersonale o passivo? La differenza che cambia il verbo.** Non confondere il <em>si</em> impersonale con il <em>si</em> passivo. Nel passivo, il verbo concorda con la cosa: <em>«la procedura si esegue ogni giorno»</em> — la procedura è eseguita. Nell'impersonale con <em>essere</em>, invece, il verbo resta alla terza persona singolare e il participio va plurale se parla di persone: <em>«si è stati affiancati»</em>. Un trucco: se puoi aggiungere «la gente» o «noi» e la frase regge, è impersonale. <em>«Si è stanchi dopo il turno»</em> → «noi siamo stanchi»: funziona. <em>«La procedura si esegue»</em> → «la gente esegue la procedura»: non funziona, è passivo. E ricorda: con l'impersonale non si dice <em>si siamo</em> — si dice sempre <em>si è</em>, anche se il senso è plurale.",
+      "en": "Impersonal si or passive? The difference that changes the verb. Don't confuse the impersonal si with the passive si. In the passive, the verb agrees with the thing: «la procedura si esegue ogni giorno» — the procedure is performed. In the impersonal with essere, instead, the verb stays in the third person singular and the participle goes plural if it describes people: «si è stati affiancati». A trick: if you can add 'people' or 'we' and the sentence still works, it's impersonal. «Si è stanchi dopo il turno» → 'we are tired': it works. «La procedura si esegue» → 'people perform the procedure': it doesn't work, it's passive. And remember: with the impersonal you never say si siamo — always si è, even when the meaning is plural."
+    }
+  ],
+  "dialogue": {
+    "id": "chapter-4",
+    "turns": [
+      {
+        "who": "a",
+        "label": "Lucrezia",
+        "text": "Gyasi! Eccoti — finalmente. Guarda chi è tornato, il mio studente più diligente. Allora, pronti per la linea più difficile del libretto?",
+        "en": "Gyasi! There you are — finally. Look who's back, my most diligent student. So, ready for the hardest line in the logbook?"
+      },
+      {
+        "who": "learner",
+        "label": "Tu",
+        "text": "Pronto. Ma quella riga mi confonde: «se si è stati affiancati al collega senior». Perché «stati» e non «stato»?",
+        "en": "Ready. But that line confuses me: «se si è stati affiancati al collega senior». Why «stati» and not «stato»?"
+      },
+      {
+        "who": "a",
+        "label": "Lucrezia",
+        "text": "Ottima domanda. Chiudi gli occhi: siamo in sala, tu sei il secondo operatore, il senior è al tuo fianco. Il «si» non parla di una persona sola — parla di noi, di chiunque faccia quel turno. Per questo il participio va al plurale: «si è stati affiancati».",
+        "en": "Great question. Close your eyes: we're in the OR, you're the second operator, the senior is at your side. The «si» doesn't speak of one person alone — it speaks of us, of anyone doing that shift. That's why the participle goes plural: «si è stati affiancati»."
+      },
+      {
+        "who": "learner",
+        "label": "Tu",
+        "text": "E allora perché nella riga prima c'è «si è gestita autonomamente la procedura», con «gestita» singolare?",
+        "en": "Then why in the previous line is there «si è gestita autonomamente la procedura», with «gestita» singular?"
+      },
+      {
+        "who": "a",
+        "label": "Lucrezia",
+        "text": "Perché lì il participio parla della procedura, non di te. «La procedura» è femminile singolare, quindi «gestita». Persone → plurale; cose → singolare. È tutto qui.",
+        "en": "Because there the participle describes the procedure, not you. «La procedura» is feminine singular, so «gestita». People → plural; things → singular. That's the whole rule."
+      },
+      {
+        "who": "learner",
+        "label": "Tu",
+        "text": "Quindi se dico «si è stanco dopo il turno» sbaglio?",
+        "en": "So if I say «si è stanco dopo il turno» I'm wrong?"
+      },
+      {
+        "who": "a",
+        "label": "Lucrezia",
+        "text": "Sbagli, sì — ma è un errore bellissimo, perché ci sei quasi. Si dice «si è stanchi». E se vuoi essere ancora più preciso: «dopo il turno di notte si è stanchi». Prova tu, adesso.",
+        "en": "You're wrong, yes — but it's a beautiful mistake, because you're almost there. You say «si è stanchi». And if you want to be even more precise: «dopo il turno di notte si è stanchi». Your turn now."
+      },
+      {
+        "who": "learner",
+        "label": "Tu",
+        "text": "Dopo il turno di notte si è stanchi, ma si è contenti del lavoro fatto.",
+        "en": "After the night shift one is tired, but one is happy with the work done."
+      },
+      {
+        "who": "a",
+        "label": "Lucrezia",
+        "text": "Perfetto. «Stanchi» e «contenti»: due plurali, due accordi giusti. La prof sarebbe orgogliosa. E io un po' di più.",
+        "en": "Perfect. «Stanchi» and «contenti»: two plurals, two correct agreements. The professor would be proud. And I a little more."
+      }
+    ]
+  },
+  "stories": [
+    {
+      "id": "chapter-4",
+      "it": "Mi ricordo il mio primo turno in reparto, da studentessa. Ero terrorizzata. La caposala mi guardò e disse: «Se si è stati affiancati a un collega senior, scrivetelo nel libretto — è importante». Io pensai: ma chi, io? Noi? E lei sorrise: «Tutti, cara. Si è sempre qualcuno, in sala». Da allora ho capito: quel «si» non cancella la persona, la include in una comunità. E ogni volta che leggo «si è stati affiancati» penso a quella mattina, al profumo di caffè nella stanza dei medici, e a quanto fosse bello non essere soli.",
+      "en": "I remember my first shift on the ward, as a student. I was terrified. The head nurse looked at me and said: «If you were paired with a senior colleague, write it in the logbook — it's important». I thought: who, me? Us? And she smiled: «Everyone, dear. One is always someone, in the OR». Since then I've understood: that «si» doesn't erase the person, it includes them in a community. And every time I read «si è stati affiancati» I think of that morning, the smell of coffee in the doctors' room, and how good it was not to be alone."
+    }
+  ]
+}
