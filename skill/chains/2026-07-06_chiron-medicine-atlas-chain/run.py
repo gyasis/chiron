@@ -163,9 +163,18 @@ async def llm(model_dict: dict, prompt: str, user_input: str = "go") -> str:
     return await ledger.chain_call("chain:2026-07-06_chiron-medicine-atlas-chain", model_dict, instr, user_input, chain.process_prompt_async)
 
 
+_CLAUDE_API_AUTH_VARS = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")   # any of these makes `claude -p` use API auth instead of the subscription login
+
+
+def claude_env() -> dict:
+    """The environment for the `claude -p` subprocess: a copy of os.environ without the variables that force API-key auth
+    (PromptChain's import sets a placeholder ANTHROPIC_API_KEY). os.environ itself is left untouched."""
+    return {k: v for k, v in os.environ.items() if k not in _CLAUDE_API_AUTH_VARS}
+
+
 def claude_p(prompt: str) -> str:
     r = subprocess.run(["claude", "-p", "--dangerously-skip-permissions"],
-                       input=prompt, capture_output=True, text=True, timeout=600)
+                       input=prompt, capture_output=True, text=True, timeout=600, env=claude_env())
     out = (r.stdout or "").strip()
     if r.returncode != 0 or not out:
         detail = ((r.stderr or "").strip() or out)[:300]
