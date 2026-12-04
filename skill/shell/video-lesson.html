@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chiron Video Lesson</title>
+<style>
+:root{
+  --chiron-bg:#faf8f5;--chiron-surface:#fff;--chiron-elevated:#f0ebe4;
+  --chiron-fg:#1a1a1a;--chiron-fg-secondary:#4a4a4a;--chiron-muted:#7a7a7a;
+  --chiron-accent:#1e3a5f;--chiron-on-accent:#fff;--chiron-border:#e5e0d8;--chiron-divider:#ede8df;
+  --hl:#fff4c2;--it:#b3522e;--itbg:#f3e9d8;--med:#1e6fbf;--medbg:#e3eefb;--lz:#9d174d;--lzbg:#fce7f3;
+  --ok:#047857;--okbg:#d1fae5;--bad:#b91c1c;--badbg:#fde2e2;
+  --r-md:8px;--r-lg:12px;--sh-md:0 4px 6px rgba(0,0,0,.07);
+  --font:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--chiron-bg:#0f141b;--chiron-surface:#161d27;--chiron-elevated:#1d2733;--chiron-fg:#e6edf5;--chiron-fg-secondary:#b6c2d0;--chiron-muted:#8593a3;--chiron-accent:#7fb3ea;--chiron-on-accent:#0f141b;--chiron-border:#2a3644;--chiron-divider:#223040;--hl:#3a3312;--it:#f59e0b;--itbg:#332510;--med:#7cc4ff;--medbg:#12263a;--lz:#f9a8d4;--lzbg:#3b1028;--ok:#6ee7b7;--okbg:#0f3a2c;--bad:#fca5a5;--badbg:#3a1414}}
+:root[data-theme="dark"]{--chiron-bg:#0f141b;--chiron-surface:#161d27;--chiron-elevated:#1d2733;--chiron-fg:#e6edf5;--chiron-fg-secondary:#b6c2d0;--chiron-muted:#8593a3;--chiron-accent:#7fb3ea;--chiron-on-accent:#0f141b;--chiron-border:#2a3644;--chiron-divider:#223040;--hl:#3a3312;--it:#f59e0b;--itbg:#332510;--med:#7cc4ff;--medbg:#12263a;--lz:#f9a8d4;--lzbg:#3b1028;--ok:#6ee7b7;--okbg:#0f3a2c;--bad:#fca5a5;--badbg:#3a1414}
+/* scroll regions scroll by wheel/touch only: no scrollbar is ever drawn, hover included */
+*{box-sizing:border-box;scrollbar-width:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+body{margin:0;background:var(--chiron-bg);color:var(--chiron-fg);font-family:var(--font)}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--chiron-border);background:var(--chiron-surface)}
+header h1{font-size:17px;margin:0;font-weight:800}header .src{color:var(--chiron-muted);font-size:13px}
+.sp{flex:1}
+.pill{font:inherit;font-size:12.5px;padding:5px 12px;border-radius:99px;border:1px solid var(--chiron-border);background:var(--chiron-bg);color:var(--chiron-fg-secondary);cursor:pointer;white-space:nowrap}
+.pill:disabled{opacity:.45;cursor:not-allowed}
+.pill.on{background:var(--chiron-accent);color:var(--chiron-on-accent);border-color:var(--chiron-accent)}
+.note{font-size:12px;color:var(--chiron-muted);padding:6px 4px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(360px,1fr);gap:18px;padding:16px 20px;max-width:1700px;margin:0 auto}
+b.med{font-weight:800;color:var(--med)}
+.sub b.med{color:#9fd3ff}
+.lz{display:inline-grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;border:1.5px solid var(--lz);color:var(--lz);font:800 .78em var(--font);line-height:1;flex:0 0 auto}
+.lzbtn{border:0;background:none;cursor:pointer;padding:2px;font-size:15px}
+.stage{position:relative;background:#000;border-radius:var(--r-lg);overflow:hidden}
+video{width:100%;display:block;max-height:66vh}
+.subs{position:absolute;left:0;right:0;bottom:54px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 5%;pointer-events:none}
+.sub{background:rgba(0,0,0,.74);color:#fff;border-radius:6px;padding:4px 10px;font-size:clamp(14px,1.6vw,20px);line-height:1.35;text-align:center;pointer-events:auto;max-width:100%}
+.sub.it{color:#ffd9a8}
+/* follow highlight: the word being spoken right now, in the language chosen with the Follow pills */
+.w.on{background:#fbe08a;color:#111;border-radius:4px;box-shadow:0 0 0 2px #fbe08a}
+.sub.it .w.on b.med{color:#0b4f8a}
+.sub.fol{outline:1.5px solid rgba(251,224,138,.55)}
+.line .w{border-radius:3px;transition:background .08s}
+.pill .lz{width:1.3em;height:1.3em}.pill.on .lz{color:inherit;border-color:currentColor}
+.bar{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.grp{display:inline-flex;align-items:center;gap:4px}.grp .note{padding:0 4px 0 0}
+.sub .w{cursor:pointer;border-radius:3px}.sub .w:hover{background:rgba(255,255,255,.25)}
+.sub .w.kt{text-decoration:underline dotted;text-underline-offset:3px}
+.blur .sub.it{filter:blur(6px);transition:filter .15s}.blur .sub.it:hover{filter:none}
+.ctrl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 0}
+.ctrl .k{font-size:11px;color:var(--chiron-muted);margin-left:2px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.step{flex:0 0 auto;font-size:12.5px;padding:6px 10px;border-radius:var(--r-md);background:var(--chiron-surface);border:1px solid var(--chiron-border);cursor:pointer;max-width:260px}
+.step b{display:block;font-size:12.5px}.step span{color:var(--it);font-size:11.5px}
+.step.on{background:var(--chiron-elevated)}
+.side{background:var(--chiron-surface);border:1px solid var(--chiron-border);border-radius:var(--r-lg);display:flex;flex-direction:column;min-height:0;height:calc(100vh - 100px);position:sticky;top:12px;overflow:hidden}
+.tabs{display:flex;gap:2px;padding:8px;border-bottom:1px solid var(--chiron-divider);overflow-x:auto;flex:0 0 auto}
+.tab{font:inherit;font-size:13px;font-weight:650;padding:6px 10px;border:0;border-radius:var(--r-md);background:transparent;color:var(--chiron-fg-secondary);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.tab.on{background:var(--chiron-elevated);color:var(--chiron-fg)}
+.panes{position:relative;flex:1;min-height:0}
+.pane{position:absolute;inset:0;overflow:auto;padding:8px 12px 28px;display:none}.pane.on{display:block}
+/* edge fade: the only hint that a pane continues */
+.panes::after{content:"";position:absolute;left:0;right:0;bottom:0;height:28px;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--chiron-surface))}
+.line{display:grid;grid-template-columns:40px 1fr auto;gap:6px;padding:7px 6px;border-radius:var(--r-md);cursor:pointer}
+.line:hover{background:var(--chiron-bg)}.line.on{background:var(--hl)}
+.line .t{font:600 11px var(--font);color:var(--chiron-muted);padding-top:2px}
+.line .en{font-size:14px;line-height:1.35}.line .itl{font-size:13.5px;color:var(--it);margin-top:2px;line-height:1.4}
+.line .acts{display:flex;flex-direction:column;gap:2px;align-items:center}
+.hideit .line .itl{filter:blur(5px)}.hideit .line:hover .itl{filter:none}
+.star{border:0;background:none;cursor:pointer;font-size:15px;color:var(--chiron-muted);padding:2px}.star.on{color:var(--it)}
+.ghead{display:flex;align-items:center;gap:8px;margin:4px 0 10px}.ghead .t{font:700 12px var(--font);color:var(--chiron-muted)}
+.gsent{font-size:17px;line-height:1.45;padding:10px 12px;background:var(--itbg);border-radius:var(--r-md);margin-bottom:6px}
+.gen{font-size:13px;color:var(--chiron-fg-secondary);margin:0 2px 12px}
+table.verbs{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px}
+table.verbs th{text-align:left;font-size:11px;color:var(--chiron-muted);font-weight:700;padding:4px 6px;border-bottom:1px solid var(--chiron-divider)}
+table.verbs td{padding:6px;border-bottom:1px solid var(--chiron-divider);vertical-align:top}
+table.verbs td:first-child{font-weight:800;color:var(--it)}
+.gpts{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}.gpts li{margin-bottom:6px}
+.gnav{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.lzcard{padding:10px 12px;border-radius:var(--r-md);background:var(--chiron-bg);border:1px solid var(--chiron-border);margin-bottom:8px}
+.lzcard .reg{font:700 12px var(--font);color:var(--chiron-muted);margin-bottom:4px}
+.lzcard .say{font-size:15.5px;line-height:1.45}
+.lzcard .why{font-size:12px;color:var(--chiron-muted);margin-top:3px}
+.lzhead{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--lzbg);border-radius:var(--r-md);margin-bottom:10px;font-size:13.5px}
+.mini{font:600 11.5px var(--font);padding:3px 8px;border-radius:99px;border:1px solid var(--chiron-border);background:var(--chiron-bg);color:var(--chiron-fg-secondary);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.term{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--chiron-divider);font-size:13.5px}
+.term .itw{color:var(--it);font-weight:600}
+.phr{padding:10px 8px;border-bottom:1px solid var(--chiron-divider)}.phr .itp{font-size:15px;font-weight:700;color:var(--it)}.phr .enp{font-size:13px;color:var(--chiron-fg-secondary);margin-top:2px}.phr .nt{font-size:12px;color:var(--chiron-muted);margin-top:3px}
+.q{padding:10px 6px;border-bottom:1px solid var(--chiron-divider)}.q p{margin:0 0 8px;font-weight:700;font-size:14px}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:13.5px;padding:7px 10px;margin:4px 0;border-radius:var(--r-md);border:1px solid var(--chiron-border);background:var(--chiron-bg);color:var(--chiron-fg);cursor:pointer}
+.opt.ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.opt.bad{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.why{font-size:12.5px;color:var(--chiron-fg-secondary);margin-top:6px}
+.pop{position:fixed;z-index:20;background:var(--chiron-surface);border:1px solid var(--chiron-border);border-radius:var(--r-md);box-shadow:var(--sh-md);padding:10px 12px;min-width:220px;max-width:320px;display:none;font-size:13.5px}
+.pop.on{display:block}.pop .w1{font-weight:800;font-size:15px}.pop .w2{color:var(--it);font-weight:700;margin:4px 0 8px}.pop .row{display:flex;gap:6px;flex-wrap:wrap}
+#moment{display:none}
+@media (max-width:980px){.wrap{grid-template-columns:1fr;padding:10px}.side{height:72vh;position:static}.subs{bottom:46px}}
+</style>
+<link rel="stylesheet" href="/shell/tutor.css">
+</head><body>
+<header><a class="pill" href="/videos">← Videos</a><h1 id="title"></h1><span class="src" id="src"></span><span class="sp"></span>
+  <button class="pill" id="theme">Light / dark</button>
+  <div class="bar">
+  <span class="grp"><span class="note">Subtitles</span>
+  <button class="pill on" data-sub="both">EN + IT</button><button class="pill" data-sub="en">EN</button><button class="pill" data-sub="it">IT</button><button class="pill" data-sub="blur">IT on hover</button><button class="pill" data-sub="off">Off</button></span>
+  <span class="grp"><span class="note">Follow the words</span>
+  <button class="pill" data-follow="en">EN</button><button class="pill" data-follow="it">IT</button><button class="pill" data-follow="off">Off</button></span>
+  <span class="grp"><span class="note">Audio</span>
+  <button class="pill" data-aud="en">🎬 English (video)</button><button class="pill" data-aud="it"><span class="lz">L</span> Italiano (Lucrezia)</button><span id="vstat" class="note"></span></span>
+  </div></header>
+<!-- the current moment of the video: the standard Chiron tutor grounds on this section -->
+<section id="moment"><h2 id="moment-title">Video moment</h2><div id="moment-text"></div></section>
+<div class="wrap">
+  <div>
+    <div class="stage" id="stage"><video id="v" controls playsinline preload="metadata"></video><audio id="ita" preload="auto"></audio><div class="subs" id="subs"></div></div>
+    <div class="ctrl">
+      <button class="pill" id="prev">⏮ Line</button><button class="pill" id="rep">↺ Repeat</button><button class="pill" id="next">Line ⏭</button>
+      <button class="pill" id="ap">⏸ Auto-pause</button>
+      <button class="pill" data-rate="0.75">0.75×</button><button class="pill on" data-rate="1">1×</button>
+      <span class="k">Keys: A ⏮ · S ↺ · D ⏭ · Q auto-pause · Space play · 🎓 Tutor on the right edge</span>
+    </div>
+    <div class="steps" id="steps"></div>
+  </div>
+  <aside class="side">
+    <div class="tabs">
+      <button class="tab on" data-p="tx">Transcript</button>
+      <button class="tab" data-p="gram">📖 Grammatica</button>
+      <button class="tab" data-p="lzp"><span class="lz">L</span> Lucrezia</button>
+      <button class="tab" data-p="words">Words</button>
+      <button class="tab" data-p="or">🗣 In sala</button>
+      <button class="tab" data-p="quiz">Quiz</button>
+    </div>
+    <div class="panes">
+      <div class="pane on" id="tx"></div><div class="pane" id="gram"></div><div class="pane" id="lzp"></div>
+      <div class="pane" id="words"></div><div class="pane" id="or"></div><div class="pane" id="quiz"></div>
+    </div>
+  </aside>
+</div>
+<div class="pop" id="pop"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mmss=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let F=null,follow=store.get("rx.follow","en"),aud=store.get("rx.aud","en"),holding=false,D,cur=-1,auto=store.get("rx.auto",false),subMode=store.get("rx.sub","both"),saved=store.get("rx.saved",[]),pauseAt=null,gsel=null,lsel=null;
+const V=$("v");
+const VID=new URLSearchParams(location.search).get("v"),BASE=VID&&/^[A-Za-z0-9_-]{11}$/.test(VID)?`/videos/lessons/${VID}/`:"";
+(BASE?fetch(BASE+"lesson-data.json"):Promise.reject(new Error("no video id in the link"))).then(r=>{if(!r.ok)throw new Error(r.status===404?"this video has no lesson yet":"lesson failed to load ("+r.status+")");return r.json()}).then(d=>{D=d;init();return fetch(BASE+"follow.json")}).then(r=>r.ok?r.json():null).then(f=>{F=f;setAud(F?aud:"en")}).catch(e=>{if(!D){$("title").textContent="No lesson to show";$("src").textContent=e.message;return}setAud("en")});
+const STOP=new Set("the a an to of in on and or is it be by for with this that you your are can".split(" "));
+const norm=w=>w.toLowerCase().replace(/[^a-z']/g,"").replace(/(ing|ed|es|s)$/,"");
+let TI=new Map(),IT_RE=null;
+function buildIndex(){
+  for(const [en,it] of D.terms)for(const w of en.toLowerCase().split(/[^a-z']+/)){const k=norm(w);if(k.length>=3&&!STOP.has(w)&&!TI.has(k))TI.set(k,[k,en,it])}
+  const forms=new Set(["desatura","desaturando","desaturazione","gonfi","gonfio","gonfiata","ossigenare","ventilare","ventilando","ventilazione","intubarlo","intubazione","cricotiroidotomia","SpO₂"]);
+  for(const [,it] of D.terms)for(const f of it.split(/\s*\/\s*|\s*\(|\)/)){const x=f.trim().replace(/^(il|la|lo|le|i|gli|l')\s+/i,"");if(x.length>=4)forms.add(x)}
+  IT_RE=new RegExp("("+[...forms].sort((a,b)=>b.length-a.length).map(f=>f.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
+}
+const boldIT=s=>esc(s).replace(IT_RE,'<b class="med">$1</b>');
+const md=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b class="med">$1</b>').replace(/\*(.+?)\*/g,"<i>$1</i>");
+function init(){
+  buildIndex();
+  $("title").textContent=D.title;$("src").textContent=D.source;document.title=D.title+" · Chiron";
+  V.src="/videos/media/"+D.id+"/"+D.id+".mp4";
+  $("steps").innerHTML=D.steps.map(s=>`<div class="step" data-seek="${s.s}"><b>${mmss(s.s)} · ${esc(s.title)}</b><span>${esc(s.it)}</span></div>`).join("");
+  $("tx").innerHTML=D.lines.map((l,i)=>`<div class="line" id="L${i}" data-seek="${l.s}"><span class="t">${mmss(l.s)}</span><div><div class="en">${words(l.en)}</div><div class="itl">${itWords(l.it)}</div></div>
+    <div class="acts"><button class="star ${saved.some(x=>x.line===i)?"on":""}" data-save="${i}" title="Save line">★</button><button class="lzbtn" data-lz="${i}" title="Come lo direbbe Lucrezia in reparto"><span class="lz">L</span></button>${D.grammar[i]?`<button class="lzbtn" data-gram="${i}" title="Grammatica">📖</button>`:""}</div></div>`).join("");
+  drawWords();
+  $("or").innerHTML=`<div class="note">What you'd actually say in theatre or to your professore.</div>`+D.phrases.map(p=>`<div class="phr"><div class="itp">${boldIT(p.it)}</div><div class="enp">${esc(p.en)}</div><div class="nt">${esc(p.note)}</div><div style="margin-top:6px"><button class="mini" data-coach="${esc(p.it)}"><span class="lz">L</span> Practise with Lucrezia</button></div></div>`).join("");
+  $("quiz").innerHTML=D.mcq.map((q,i)=>`<div class="q"><p>${i+1}. ${esc(q.q)}</p>${q.opts.map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join("")}<div class="why" id="why${i}"></div></div>`).join("");
+  setSub(subMode);setFollow(follow);$("ap").classList.toggle("on",auto);drawGram();drawLz();updateMoment();
+}
+const GKEYS=()=>Object.keys(D.grammar).map(Number).sort((a,b)=>a-b);
+const LKEYS=()=>Object.keys(D.lucrezia).map(Number).sort((a,b)=>a-b);
+const near=(keys,i)=>keys.filter(k=>k<=Math.max(i,0)).pop()??keys[0];
+function drawGram(){
+  const i=gsel??near(GKEYS(),cur),g=D.grammar[i],l=D.lines[i];if(!g)return;
+  const ks=GKEYS(),at=ks.indexOf(i);
+  $("gram").innerHTML=`<div class="ghead"><span class="t">${mmss(l.s)} · ${gsel===null?"follows the video":"pinned"}</span><span class="sp"></span><button class="mini" data-seek="${l.s}">▶ ${mmss(l.s)}</button></div>
+   <div class="gsent">${boldIT(g.it)}</div><div class="gen">${esc(l.en)}</div>
+   <table class="verbs"><tr><th>Forma</th><th>Infinito</th><th>Tempo / persona</th><th>English</th></tr>${g.verbs.map(v=>`<tr><td>${esc(v[0])}</td><td>${esc(v[1])}</td><td>${esc(v[2])}</td><td>${esc(v[3])}</td></tr>`).join("")}</table>
+   <ul class="gpts">${g.points.map(p=>`<li>${md(p)}</li>`).join("")}</ul>
+   <div class="gnav"><button class="mini" data-gnav="${ks[Math.max(0,at-1)]}">← previous</button><button class="mini" data-gnav="${ks[Math.min(ks.length-1,at+1)]}">next →</button>${gsel!==null?`<button class="mini" data-gnav="follow">follow the video</button>`:""}<button class="mini" data-ask-gram="${i}"><span class="lz">L</span> Spiegami di più</button></div>`;
+}
+function drawLz(){
+  const i=lsel??Math.max(cur,0),l=D.lines[i];if(!l)return;const z=D.lucrezia[i];
+  const head=`<div class="lzhead"><span class="lz">L</span><div><b>Come lo direbbe Lucrezia in reparto</b><div class="note" style="padding:0">${mmss(l.s)} · ${lsel===null?"follows the video":"pinned"} · «${boldIT(l.it)}»</div></div></div>`;
+  const ks=LKEYS(),list=`<div class="note" style="margin-top:12px">Prepared lines: ${ks.map(k=>`<button class="mini" data-lnav="${k}">${mmss(D.lines[k].s)}</button>`).join(" ")}${lsel!==null?` <button class="mini" data-lnav="follow">follow the video</button>`:""}</div>`;
+  if(z){$("lzp").innerHTML=head+Object.entries(D.registers).map(([k,[ic,name,why]])=>`<div class="lzcard"><div class="reg">${ic} ${esc(name)}</div><div class="say">${boldIT(z[k])}</div><div class="why">${esc(why)}</div></div>`).join("")+`<div class="gnav"><button class="mini" data-ask-lz="${i}"><span class="lz">L</span> Altre versioni / pronuncia</button></div>`+list}
+  else{$("lzp").innerHTML=head+`<div class="note">No prepared version for this line yet.</div><button class="mini" data-ask-lz="${i}"><span class="lz">L</span> Ask Lucrezia for this line (4 registers)</button>`+list}
+}
+function drawWords(){
+  $("words").innerHTML=`<div class="note">Key terms from this video (EN → IT). ★ saved words and lines collect here and go to Anki as cards with the video clip.</div>`+
+   D.terms.map(([en,it,art])=>`<div class="term"><span>${esc(en)}</span><span class="itw">${art?esc(art)+" ":""}<b class="med">${esc(it)}</b></span><button class="mini" data-coach="${esc(it)}"><span class="lz">L</span></button></div>`).join("")+
+   `<h4 style="margin:14px 4px 6px">★ Saved (${saved.length})</h4>`+(saved.length?saved.map(s=>`<div class="term"><span>${esc(s.en)}</span><span class="itw">${boldIT(s.it)}</span><button class="mini" data-seek="${s.t}">${mmss(s.t)}</button></div>`).join(""):`<div class="note">Nothing saved yet: ★ a line, or tap a word in the subtitles.</div>`);
+}
+function lineAt(t){let i=-1;for(let k=0;k<D.lines.length;k++){if(D.lines[k].s<=t+0.05)i=k;else break}return i}
+function words(text){let k=0;return esc(text).split(/(\s+)/).map(w=>/\S/.test(w)?`<span class="w${TI.has(norm(w))?" kt":""}" data-i="${k++}" data-w="${w}">${w}</span>`:w).join("")}
+/* Italian split into indexed word spans; a word inside a medical-term match is bold */
+function itWords(text){
+  const hit=[];text.replace(IT_RE,(m,_g,o)=>{hit.push([o,o+m.length]);return m});
+  let k=0,out="";for(const m of text.matchAll(/\S+|\s+/g)){const w=m[0];if(!/\S/.test(w)){out+=w;continue}
+    const a=m.index,b=a+w.length,med=hit.some(([x,y])=>a<y&&b>x);out+=`<span class="w" data-i="${k++}">${med?`<b class="med">${esc(w)}</b>`:esc(w)}</span>`}
+  return out}
+function render(i){
+  lastK=-9;const l=D.lines[i];if(!l){$("subs").innerHTML="";return}
+  $("subs").innerHTML=(subMode!=="it"&&subMode!=="off"?`<div class="sub en${follow==="en"?" fol":""}">${words(l.en)}</div>`:"")+(subMode!=="en"&&subMode!=="off"?`<div class="sub it${follow==="it"?" fol":""}">${itWords(l.it)}</div>`:"");
+}
+function updateMoment(){
+  const t=V.currentTime,st=D.steps.filter(s=>s.s<=t).pop(),nl=D.lines.filter(l=>l.e>=t-40&&l.s<=t+20);
+  $("moment-title").textContent=`${D.title} @ ${mmss(t)}${st?" · "+st.title:""}`;
+  $("moment-text").textContent=`VIDEO: ${D.title} (${D.source}). Now ${mmss(t)}${st?`, step: ${st.title} / ${st.it}`:""}.\nTRANSCRIPT AROUND THIS MOMENT (EN | IT):\n`+nl.map(l=>`[${mmss(l.s)}] ${l.en} | ${l.it}`).join("\n")+`\nKEY TERMS (EN = IT): `+D.terms.map(x=>x[0]+" = "+x[1]).join("; ");
+}
+window.CHIRON_NOW=()=>{let si=0;if(D)D.steps.forEach((s,k)=>{if(s.s<=V.currentTime)si=k+1});return{scene:si,time:Math.floor(V.currentTime)}};
+V.addEventListener("timeupdate",()=>{
+  if(!D)return;const t=V.currentTime;
+  if(auto&&pauseAt!==null&&t>=pauseAt){V.pause();pauseAt=null}
+  const i=lineAt(t);if(i!==cur){cur=i;render(i);updateMoment();startClip(i);
+    document.querySelectorAll(".line.on").forEach(e=>e.classList.remove("on"));const el=$("L"+i);
+    if(el){el.classList.add("on");if($("tx").classList.contains("on"))el.scrollIntoView({block:"nearest",behavior:"smooth"})}
+    if(auto&&D.lines[i])pauseAt=D.lines[i].e-0.05;
+    let si=-1;D.steps.forEach((s,k)=>{if(s.s<=t)si=k});document.querySelectorAll(".step").forEach((e,k)=>e.classList.toggle("on",k===si));
+    if(gsel===null)drawGram();if(lsel===null)drawLz()}
+});
+function seek(t,play=true){V.currentTime=t;cur=-2;pauseAt=null;if(play)V.play()}
+function go(d){const i=Math.max(0,Math.min(D.lines.length-1,(cur<0?0:cur)+d));seek(D.lines[i].s);if(auto)pauseAt=D.lines[i].e-0.05}
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);$("rep").onclick=()=>go(0);
+$("ap").onclick=()=>{auto=!auto;store.set("rx.auto",auto);$("ap").classList.toggle("on",auto);pauseAt=auto&&D.lines[cur]?D.lines[cur].e-0.05:null};
+function setSub(m){subMode=m;store.set("rx.sub",m);document.querySelectorAll("[data-sub]").forEach(b=>b.classList.toggle("on",b.dataset.sub===m));$("stage").classList.toggle("blur",m==="blur");document.querySelector(".side").classList.toggle("hideit",m==="blur");render(cur)}
+document.addEventListener("keydown",e=>{if(/textarea|input/i.test(e.target.tagName)||e.target.isContentEditable)return;const k=e.key.toLowerCase();
+  if(k==="a")go(-1);else if(k==="d")go(1);else if(k==="s")go(0);else if(k==="q")$("ap").click();else if(k===" "){e.preventDefault();V.paused?V.play():V.pause()}});
+/* Follow highlight and Lucrezia's Italian audio.
+   EN words follow the video clock. IT words follow Lucrezia's clip when the Italian audio plays,
+   otherwise the line's progress mapped onto the clip's word times. With Italian audio the video is
+   muted, each line starts its clip, and the video holds at the line's end until the clip finishes. */
+const A=$("ita");let lastK=-9,lastL=-9;
+function setFollow(m){follow=m;store.set("rx.follow",m);document.querySelectorAll("[data-follow]").forEach(b=>b.classList.toggle("on",b.dataset.follow===m));document.querySelectorAll(".w.on").forEach(e=>e.classList.remove("on"));render(cur)}
+const hasClips=()=>!!F,clipOK=i=>F&&F.lines[i]&&(F.audio!==false||F.lines[i].clip);
+/* Lucrezia's voice is made on demand: choosing Italian on a lesson without it asks the voice service to start
+   at the current line; lines not voiced yet play the video's English, and new clips are picked up as they land */
+const VOICE=`${location.protocol}//${location.hostname}:8931/voice?v=${VID}`;let vpoll=null,waitFor=-1;
+function vshow(p){$("vstat").textContent=!p?"":p.voiced>=p.total?"":`${waitFor>=0?"Lucrezia is voicing this line… · ":""}${p.voiced}/${p.total} lines voiced${p.error?" · stopped: "+p.error:""}`}
+function voiceUp(){
+  if(!VID||!F||F.audio!==false||vpoll)return;
+  fetch(`${VOICE}&from=${Math.max(0,cur)}`,{method:"POST"}).then(r=>r.json()).then(vshow).catch(()=>{$("vstat").textContent="voice service is not running"});
+  vpoll=setInterval(()=>fetch(VOICE).then(r=>r.json()).then(p=>{vshow(p);
+    const have=F.lines.filter(l=>l.clip).length;
+    if(p.voiced!==have)fetch(BASE+"follow.json",{cache:"no-store"}).then(r=>r.json()).then(f=>{F=f;if(aud==="it"&&+A.dataset.i!==cur)startClip(cur)});
+    if(!p.running&&!p.queued){clearInterval(vpoll);vpoll=null;if(waitFor>=0){waitFor=-1;holding=false;V.play()}}}).catch(()=>{}),3000)}
+function setAud(m){if(m==="it"&&!hasClips())m="en";const ib=document.querySelector('[data-aud="it"]');if(ib){ib.disabled=!hasClips();ib.title=hasClips()?"":"Lucrezia's Italian voice is not made for this video yet"}aud=m;store.set("rx.aud",m);document.querySelectorAll("[data-aud]").forEach(b=>b.classList.toggle("on",b.dataset.aud===m));
+  V.muted=m==="it";if(m!=="it"){A.pause();if(holding){holding=false;V.play()}}else{voiceUp();startClip(cur)}}
+function startClip(i){
+  if(aud==="it"&&vpoll&&F&&F.lines[i]&&!clipOK(i)){  /* not voiced yet: hold here and ask for this line next */
+    A.pause();A.dataset.i="-1";V.muted=false;if(waitFor!==i){waitFor=i;fetch(`${VOICE}&from=${i}`,{method:"POST"}).catch(()=>{})}
+    if(!V.paused){holding=true;V.pause()}return}
+  if(aud!=="it"||!clipOK(i)){A.pause();A.dataset.i="-1";V.muted=false;return}
+  V.muted=true;if(waitFor>=0){waitFor=-1;if(holding){holding=false;A.src=`${BASE}audio/it/${String(i).padStart(3,"0")}.mp3`;A.dataset.i=i;A.playbackRate=V.playbackRate;V.play();return}}
+  A.src=`${BASE}audio/it/${String(i).padStart(3,"0")}.mp3`;A.dataset.i=i;A.playbackRate=V.playbackRate;
+  if(!V.paused)A.play().catch(()=>{})}
+V.addEventListener("pause",()=>{if(!holding)A.pause()});
+V.addEventListener("play",()=>{holding=false;if(aud==="it"&&+A.dataset.i===cur&&!A.ended&&A.src)A.play().catch(()=>{})});
+V.addEventListener("seeking",()=>{A.pause();holding=false;cur=-2});
+V.addEventListener("ratechange",()=>{A.playbackRate=V.playbackRate});
+A.addEventListener("ended",()=>{if(holding){holding=false;if(!auto)V.play()}});
+function tick(){
+  requestAnimationFrame(tick);if(!D||cur<0||!F)return;const l=D.lines[cur],f=F.lines[cur];if(!l||!f)return;
+  if(aud==="it"&&!holding&&!V.paused&&!A.paused&&+A.dataset.i===cur&&V.currentTime>=l.e-0.08){holding=true;V.pause()}
+  if(follow==="off")return;
+  let times,t;
+  if(follow==="en"){times=f.en;t=V.currentTime}
+  else{times=f.it;t=aud==="it"&&+A.dataset.i===cur?A.currentTime:(V.currentTime-l.s)/Math.max(.1,l.e-l.s)*f.itdur}
+  let k=-1;for(let j=0;j<times.length;j++){if(times[j]<=t+0.03)k=j;else break}
+  if(k===lastK&&cur===lastL)return;lastK=k;lastL=cur;
+  document.querySelectorAll(".w.on").forEach(e=>e.classList.remove("on"));if(k<0)return;
+  document.querySelectorAll(follow==="en"?`.sub.en,#L${cur} .en`:`.sub.it,#L${cur} .itl`).forEach(c=>{const w=c.querySelector(`.w[data-i="${k}"]`);if(w)w.classList.add("on")})}
+requestAnimationFrame(tick);
+/* questions go through the standard Chiron tutor sidebar: open it, pick its mode, send */
+function tutorAsk(text,mode){
+  V.pause();updateMoment();
+  const tab=document.querySelector(".chiron-tutor-tab"),drawer=document.querySelector(".chiron-tutor");
+  if(!tab||!drawer){alert("The Chiron tutor did not load (/shell/tutor.js).");return}
+  if(!drawer.classList.contains("open"))tab.click();
+  const mb=drawer.querySelector(".ct-mode");if(mb&&((mode==="ita")!==(mb.textContent.trim()==="🗣")))mb.click();
+  const ta=drawer.querySelector("textarea");ta.value=text;ta.dispatchEvent(new Event("input",{bubbles:true}));
+  drawer.querySelector(".ct-send").click();
+}
+const pop=$("pop");
+function lookup(w,x,y){
+  const hit=TI.get(norm(w))||null;
+  pop.innerHTML=`<div class="w1">${esc(w.replace(/[^\w'-]/g,""))}</div><div class="w2">${hit?esc(hit[2]):"…"}</div>${hit?`<div class="note" style="padding:0 0 6px">from: ${esc(hit[1])}</div>`:""}<div class="row"><button class="mini" data-coach-word="${esc(w)}"><span class="lz">L</span> Ask Lucrezia</button><button class="mini" data-saveword="${esc(w)}|${esc(hit?hit[2]:"")}">★ Save</button></div>`;
+  pop.style.left=Math.min(x,innerWidth-340)+"px";pop.style.top=Math.max(8,y-130)+"px";pop.classList.add("on");
+}
+function showTab(p){document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x.dataset.p===p));document.querySelectorAll(".pane").forEach(x=>x.classList.toggle("on",x.id===p))}
+document.addEventListener("click",e=>{
+  const w=e.target.closest(".sub .w");if(w){V.pause();lookup(w.dataset.w,e.clientX,e.clientY);return}
+  if(!e.target.closest(".pop"))pop.classList.remove("on");
+  const sb=e.target.closest("[data-sub]");if(sb){setSub(sb.dataset.sub);return}
+  const fb=e.target.closest("[data-follow]");if(fb){setFollow(fb.dataset.follow);return}
+  const ab=e.target.closest("[data-aud]");if(ab){setAud(ab.dataset.aud);return}
+  const rt=e.target.closest("[data-rate]");if(rt){V.playbackRate=+rt.dataset.rate;document.querySelectorAll("[data-rate]").forEach(b=>b.classList.toggle("on",b===rt));return}
+  const tb=e.target.closest(".tab");if(tb){showTab(tb.dataset.p);return}
+  const sv=e.target.closest("[data-save]");if(sv){e.stopPropagation();const i=+sv.dataset.save,l=D.lines[i];const at=saved.findIndex(x=>x.line===i);if(at>=0)saved.splice(at,1);else saved.unshift({line:i,en:l.en,it:l.it,t:l.s});store.set("rx.saved",saved);sv.classList.toggle("on",at<0);drawWords();return}
+  const lz=e.target.closest("[data-lz]");if(lz){e.stopPropagation();lsel=+lz.dataset.lz;drawLz();showTab("lzp");return}
+  const gm=e.target.closest("[data-gram]");if(gm){e.stopPropagation();gsel=+gm.dataset.gram;drawGram();showTab("gram");return}
+  const gn=e.target.closest("[data-gnav]");if(gn){gsel=gn.dataset.gnav==="follow"?null:+gn.dataset.gnav;drawGram();return}
+  const ln=e.target.closest("[data-lnav]");if(ln){lsel=ln.dataset.lnav==="follow"?null:+ln.dataset.lnav;drawLz();return}
+  const swd=e.target.closest("[data-saveword]");if(swd){const [en,it]=swd.dataset.saveword.split("|");saved.unshift({en,it:it||"(ask Lucrezia)",t:Math.floor(V.currentTime)});store.set("rx.saved",saved);drawWords();pop.classList.remove("on");return}
+  const sk=e.target.closest("[data-seek]");if(sk){seek(+sk.dataset.seek);return}
+  const op=e.target.closest(".opt");if(op){const q=D.mcq[+op.dataset.q],o=+op.dataset.o;op.parentElement.querySelectorAll(".opt").forEach((b,j)=>{b.classList.toggle("ok",j===q.a);if(j===o&&o!==q.a)b.classList.add("bad")});$("why"+op.dataset.q).textContent=(o===q.a?"✓ ":"✗ ")+q.why;return}
+  const co=e.target.closest("[data-coach]");if(co){tutorAsk(`Come si pronuncia e quando si usa: "${co.dataset.coach}"? Dammi 2 frasi d'esempio in sala operatoria.`,"ita");return}
+  const cw=e.target.closest("[data-coach-word]");if(cw){pop.classList.remove("on");tutorAsk(`What is "${cw.dataset.coachWord.replace(/[^\w'-]/g,"")}" in Italian here: "${D.lines[Math.max(cur,0)].en}"? How would I say the sentence to a colleague in theatre?`,"ita");return}
+  const ag=e.target.closest("[data-ask-gram]");if(ag){const l=D.lines[+ag.dataset.askGram];tutorAsk(`Spiegami la grammatica di questa frase, verbo per verbo, e dammi 3 frasi simili da reparto: "${l.it}"`,"ita");return}
+  const al=e.target.closest("[data-ask-lz]");if(al){const l=D.lines[+al.dataset.askLz];tutorAsk(`Come diresti questo in reparto? "${l.en}" Dammi 4 versioni: al professore (Lei, formale), a un'infermiera o collega (diretto), al paziente (semplice), e come si scrive in cartella. Metti in grassetto i termini medici.`,"ita");return}
+});
+$("theme").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme==="dark"?"light":"dark"};
+</script>
+<script src="/shell/tutor.js" defer></script>
+</body></html>

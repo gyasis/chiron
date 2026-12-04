@@ -6,9 +6,13 @@
     POST /api/videos/{vid}/phone         start or queue a 480p encode for the phone
     GET  /api/videos/{vid}/phone         {state: none|queued|encoding|ready|error, bytes, error}
     GET  /videos/phone/{vid}.mp4         the ready phone copy
+    GET  /videos/lesson?v={vid}          the bilingual study page for one video (shell/video-lesson.html)
+    GET  /videos/lessons/{vid}/{name}    lesson-data.json | follow.json from LESSON_DIR
+    GET  /videos/lessons/{vid}/audio/it/{nnn}.mp3   Lucrezia's Italian clip for line nnn
 
 VIDEO_DIR comes from CHIRON_VIDEO_DIR. A video that is not downloaded yet, or a drive that is not mounted, simply
-reports local=false. Encodes run one at a time on a single worker thread fed by a bounded queue.
+reports local=false. LESSON_DIR (CHIRON_VIDEO_LESSONS, default: the catalog's sibling lessons/) holds one folder per
+video with its EN/IT lesson; /api/videos marks each video lesson=true when lesson-data.json is there. Encodes run one at a time on a single worker thread fed by a bounded queue.
 """
 import json, os, queue, re, subprocess, sys, threading, time
 from pathlib import Path
@@ -21,7 +25,9 @@ import mock_oral
 SKILL = mock_oral.SKILL
 DEFAULT_DIR = "/media/gyasis/Drive 2/chiron-videos/anesthesia"
 CATALOG = Path(os.environ.get("CHIRON_VIDEO_CATALOG", os.path.expanduser("~/Documents/generated/chiron-anesthesia-videos/videos.json")))
+LESSON_FILES = ("lesson-data.json", "follow.json")
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+CLIP_RE = re.compile(r"^\d{3}\.mp3$")
 CACHE_S = 60.0
 QUEUE_MAX = 20
 
@@ -30,6 +36,21 @@ router = APIRouter()
 
 def video_dir() -> Path:
     return Path(os.environ.get("CHIRON_VIDEO_DIR", DEFAULT_DIR))
+
+
+def lesson_dir() -> Path:
+    return Path(os.environ.get("CHIRON_VIDEO_LESSONS", str(CATALOG.parent / "lessons")))
+
+
+def _inside(base: Path, *parts: str) -> Path | None:
+    """Resolved file under base, else None (rejects anything that escapes base)."""
+    base = base.resolve()
+    try:
+        p = base.joinpath(*parts).resolve()
+        p.relative_to(base)
+    except (ValueError, OSError):
+        return None
+    return p if p.is_file() else None
 
 
 def log(msg: str) -> None:
@@ -79,6 +100,12 @@ def listing() -> dict:
         except OSError as e:
             log(f"cannot list {base}: {e}")
             mounted = False
+    ldir = lesson_dir()
+    try:
+        lessons = {e.name for e in os.scandir(ldir) if e.is_dir()}
+    except OSError as e:
+        log(f"cannot list lessons at {ldir}: {e}")
+        lessons = set()
     vids = []
     for v in _catalog():
         d = dict(v)
@@ -87,6 +114,7 @@ def listing() -> dict:
         d["local"] = has and (base / vid / f"{vid}.mp4").is_file()
         d["vtt"] = has and (base / vid / f"{vid}.en.vtt").is_file()
         d["thumb"] = has and (base / vid / f"{vid}.jpg").is_file()
+        d["lesson"] = vid in lessons and (ldir / vid / "lesson-data.json").is_file()
         vids.append(d)
     out = {"drive_mounted": mounted, "videos": vids}
     with _lock:
@@ -110,6 +138,29 @@ def media(vid: str, name: str):
     p = _safe_path(vid, name)
     if p is None:
         raise HTTPException(404, "no such video file")
+    return FileResponse(p)
+
+
+@router.get("/videos/lesson")
+def lesson_page():
+    return HTMLResponse((SKILL / "shell" / "video-lesson.html").read_text(),
+                        headers={"Cache-Control": "no-cache, must-revalidate"})
+
+
+@router.get("/videos/lessons/{vid}/{name}")
+def lesson_file(vid: str, name: str):
+    p = _inside(lesson_dir(), vid, name) if ID_RE.match(vid) and name in LESSON_FILES else None
+    if p is None:
+        raise HTTPException(404, "no such lesson file")
+    # follow.json gains clips while Lucrezia voices a lesson, so never let the browser keep a stale copy
+    return FileResponse(p, headers={"Cache-Control": "no-cache"})
+
+
+@router.get("/videos/lessons/{vid}/audio/it/{clip}")
+def lesson_clip(vid: str, clip: str):
+    p = _inside(lesson_dir(), vid, "audio", "it", clip) if ID_RE.match(vid) and CLIP_RE.match(clip) else None
+    if p is None:
+        raise HTTPException(404, "no such clip")
     return FileResponse(p)
 
 
