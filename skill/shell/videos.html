@@ -78,7 +78,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 <div class="rowh"><h3>Other libraries</h3><span class="ct">not downloadable: they open on the school's site</span></div>
 <div class="track"><a class="card ext" href="https://medicine.yale.edu/anesthesiology/education/videos/" target="_blank" rel="noopener"><div class="thumb ext-thumb"><span class="ext-name">Yale Anesthesiology</span><span class="st yt">Yale site ↗</span><span class="dur">20 videos</span></div><div class="tt">Yale procedure videos: awake intubation, arterial line, IV, 7 nerve blocks, OR setups</div><div class="src">Private on Vimeo: plays only with Yale access</div></a></div>
 </div>
-<div class="modal" id="modal"><div class="mbox"><div id="media"></div><div class="mfoot"><span class="t" id="mt"></span><button class="heart" id="mheart" title="Add to My list" aria-label="Add to My list">♡</button><button class="btn s" id="phone">Save for phone</button><a class="btn s" id="pdl" style="display:none" download>Download phone copy</a><a class="btn s" id="yt" target="_blank" rel="noopener">Open on YouTube ↗</a><button class="btn p" id="close">Close</button><span class="perr" id="perr"></span></div></div></div>
+<div class="modal" id="modal"><div class="mbox"><div id="media"></div><div class="mfoot"><span class="t" id="mt"></span><button class="heart" id="mheart" title="Add to My list" aria-label="Add to My list">♡</button><a class="btn p" id="study" style="display:none">Study lesson · EN + IT</a><button class="btn s" id="phone">Save for phone</button><a class="btn s" id="pdl" style="display:none" download>Download phone copy</a><a class="btn s" id="yt" target="_blank" rel="noopener">Open on YouTube ↗</a><button class="btn p" id="close">Close</button><span class="perr" id="perr"></span></div></div></div>
 <script>
 const SUBJECTS=["Induction & general anaesthesia","Spinal & epidural","Regional & ultrasound","Airway","Vascular access & lines","Monitoring & equipment","Pharmacology","Cardiac & TEE","Physiology & organ systems","Critical care & emergencies","Pediatrics","Obstetrics","Perioperative & pain","Exam & board review"];
 const LENGTHS=["Short","Under 10 min","10–30 min","30+ min"];
@@ -121,7 +121,7 @@ const order=(a,b)=>(!!b.local-!!a.local)||((a.duration||60)-(b.duration||60));
 
 function card(v){
   const p=pos[v.id],pc=p&&v.duration?Math.min(100,p/v.duration*100):0,on=fav.includes(v.id);
-  return `<div class="card" data-id="${v.id}" title="${esc(v.title)}"><div class="thumb"><img loading="lazy" src="${img(v)}" alt=""><span class="st ${v.local?"local":"yt"}">${v.local?"On drive":"YouTube ↗"}</span><button class="heart ${on?"on":""}" data-heart="${v.id}" title="My list" aria-label="My list">${on?"♥":"♡"}</button><span class="dur">${fmt(v.duration)}</span>${pc?`<span class="prog"><i style="width:${pc}%"></i></span>`:""}</div><div class="tt">${esc(v.title)}</div><div class="src">${esc(v.source)} · ${esc(v.format)}${v.narration===false?" · No narration":""}</div></div>`;
+  return `<div class="card" data-id="${v.id}" title="${esc(v.title)}"><div class="thumb"><img loading="lazy" src="${img(v)}" alt=""><span class="st ${v.local?"local":"yt"}">${v.local?"On drive":"YouTube ↗"}</span><button class="heart ${on?"on":""}" data-heart="${v.id}" title="My list" aria-label="My list">${on?"♥":"♡"}</button><span class="dur">${fmt(v.duration)}</span>${pc?`<span class="prog"><i style="width:${pc}%"></i></span>`:""}</div><div class="tt">${esc(v.title)}</div><div class="src">${esc(v.source)} · ${esc(v.format)}${v.narration===false?" · No narration":""}${v.lesson?" · EN/IT lesson":""}</div></div>`;
 }
 const rail=(title,list,ct,emptyMsg)=>`<div class="rowh"><h3>${esc(title)}</h3><span class="ct">${esc(ct||"")}</span></div>`+(list.length?`<div class="rail"><button class="arrow l" aria-label="Scroll left">‹</button><div class="track">${list.map(card).join("")}</div><button class="arrow r" aria-label="Scroll right">›</button></div>`:`<div class="empty">${esc(emptyMsg||"")}</div>`);
 
@@ -139,7 +139,7 @@ function draw(){
     return;
   }
   const h=L.find(v=>v.local&&v.kind!=="Short"&&v.duration>240&&v.format==="Procedure")||L.find(v=>v.local)||L[0];
-  $("hero").innerHTML=h?`<div class="hero"><div class="card" data-id="${h.id}"><div class="thumb"><img src="${img(h)}" alt=""><span class="dur">${fmt(h.duration)}</span></div></div><div><div class="k">START HERE · ${esc(h.subject.toUpperCase())}</div><h2>${esc(h.title)}</h2><p>${esc(h.source)} · ${fmt(h.duration)}</p><button class="btn p" data-play="${h.id}">▶ ${h.local?"Play":"Open on YouTube"}</button> <button class="btn s" data-heart="${h.id}">${fav.includes(h.id)?"♥ In My list":"♡ My list"}</button></div></div>`:"";
+  $("hero").innerHTML=h?`<div class="hero"><div class="card" data-id="${h.id}"><div class="thumb"><img src="${img(h)}" alt=""><span class="dur">${fmt(h.duration)}</span></div></div><div><div class="k">START HERE · ${esc(h.subject.toUpperCase())}</div><h2>${esc(h.title)}</h2><p>${esc(h.source)} · ${fmt(h.duration)}</p><button class="btn p" data-play="${h.id}">▶ ${h.local?"Play":"Open on YouTube"}</button>${h.lesson&&h.local?` <a class="btn s" href="/videos/lesson?v=${h.id}">Study lesson</a>`:""} <button class="btn s" data-heart="${h.id}">${fav.includes(h.id)?"♥ In My list":"♡ My list"}</button></div></div>`:"";
   const cont=L.filter(v=>pos[v.id]&&v.duration&&pos[v.id]<v.duration-15),mine=L.filter(v=>fav.includes(v.id));
   $("rows").innerHTML=(cont.length?rail("Continue watching",cont):"")+rail("My list",mine,mine.length?mine.length+" saved":"","Nothing here yet. Tap ♡ on any video.")
     +SUBJECTS.map(s=>{const l=L.filter(v=>v.subject===s).sort(order);return l.length?rail(s,l.slice(0,40),l.length+" videos"):""}).join("");
@@ -193,6 +193,7 @@ function play(v){
   el.addEventListener("loadedmetadata",()=>{if(pos[v.id]&&pos[v.id]<(el.duration||1e9)-15)el.currentTime=pos[v.id]},{once:true});
   let last=0;el.addEventListener("timeupdate",()=>{if(Math.abs(el.currentTime-last)>5){last=el.currentTime;pos[v.id]=Math.floor(last);posT=Date.now();store.set("vid.pos",pos);store.set("vid.posT",posT);pushState()}});
   el.addEventListener("ended",()=>{pos[v.id]=0;posT=Date.now();store.set("vid.pos",pos);store.set("vid.posT",posT);pushState()});
+  const sb=$("study");sb.style.display=v.lesson?"":"none";sb.href=`/videos/lesson?v=${v.id}`;
   syncM();setPhone({state:"none"});phoneCall("GET");M.classList.add("on");
 }
 function closeM(){clearTimeout(pollT);M.classList.remove("on");$("media").innerHTML="";cur=null;draw()}
