@@ -128,5 +128,50 @@ class ClaudeP(unittest.TestCase):
         self.assertEqual(self.run_with(PURE, 0, " ok \n", ""), "ok")
 
 
+class BareQuoteValidator(unittest.TestCase):
+    DRAFTS = Path(__file__).resolve().parent / "golden-inputs" / "dovra-drafts"
+
+    def draft(self, n):
+        mod = load(PURE)
+        return mod, mod.plain_markup(mod.extract_json((self.DRAFTS / f"chapter{n}.raw.txt").read_text()))
+
+    def test_saved_drafts_with_quoted_english_and_form_labels_pass(self):
+        for n in (4, 6):
+            mod, sec = self.draft(n)
+            self.assertIsNone(mod.sec_valid(sec), f"chapter{n}")
+
+    def test_unwrapped_quoted_italian_in_an_italian_field_still_fails(self):
+        mod, sec = self.draft(4)
+        sec["introHtml"] += " Il verbo 'dovere' e il verbo 'essere' e il verbo 'volere' si usano qui."
+        issues = mod.sec_valid(sec) or []
+        self.assertTrue(any("bare-quoted Italian" in i for i in issues), issues)
+
+    def test_unwrapped_quoted_italian_in_a_pearl_it_still_fails(self):
+        mod, sec = self.draft(4)
+        sec["pearls"][0]["it"] += " Il verbo 'dovere' e il verbo 'essere' e il verbo 'volere'."
+        issues = mod.sec_valid(sec) or []
+        self.assertTrue(any("bare-quoted Italian" in i for i in issues), issues)
+
+
+class ClaudeEnv(unittest.TestCase):
+    def test_child_env_drops_api_auth_vars_and_parent_keeps_them(self):
+        mod = load(PURE)
+        fake = {"ANTHROPIC_API_KEY": "x", "ANTHROPIC_AUTH_TOKEN": "y", "KEEP_ME": "z"}
+        with mock.patch.dict(os.environ, fake):
+            env = mod.claude_env()
+            self.assertNotIn("ANTHROPIC_API_KEY", env)
+            self.assertNotIn("ANTHROPIC_AUTH_TOKEN", env)
+            self.assertEqual(env["KEEP_ME"], "z")
+            self.assertEqual(os.environ["ANTHROPIC_API_KEY"], "x")
+
+    def test_claude_p_passes_the_cleaned_env_to_the_subprocess(self):
+        mod = load(PURE)
+        cp = subprocess.CompletedProcess(["claude"], 0, stdout="ok", stderr="")
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "x"}), \
+             mock.patch.object(mod.subprocess, "run", return_value=cp) as run, redirect_stdout(io.StringIO()):
+            mod.claude_p("hi")
+        self.assertNotIn("ANTHROPIC_API_KEY", run.call_args.kwargs["env"])
+
+
 if __name__ == "__main__":
     unittest.main()
