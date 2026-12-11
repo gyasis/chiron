@@ -679,6 +679,18 @@ try {
 // Init the SQLite db (idempotent)
 initDb(lessonDir).close();
 
+// A section can use a voice that the persona does not declare.
+// Example: an Italian section in a medicine lesson uses lucrezia_italian.
+// Take such voices from the registry, so that the bake can find them.
+for (const art of allArtifacts) {
+  for (const seg of art.segments ?? []) {
+    if (seg.voice && !voices[seg.voice] && voiceRegistry[seg.voice]) {
+      voices[seg.voice] = voiceRegistry[seg.voice];
+      process.stderr.write(`[bake-lesson-audio] voice '${seg.voice}' is not in persona '${personaId}' — using its registry entry\n`);
+    }
+  }
+}
+
 const results = await bakeAudio({
   lessonOutputDir: lessonDir,
   courseId,
