@@ -494,7 +494,17 @@ export async function bakeAudio(opts: AudioBakeOptions): Promise<AudioClipResult
          FROM audio_clips WHERE course_id=? AND artifact=? AND section_id=?`,
     );
 
-    const ordered = [...opts.artifacts].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
+    // An artifact with no script segments has nothing to synthesize. Skip it and drop any
+    // earlier row for it, so the lesson is not reported with a failed clip that cannot be baked.
+    const dropRow = db.prepare(`DELETE FROM audio_clips WHERE course_id=? AND artifact=? AND section_id=?`);
+    const withScript = opts.artifacts.filter((art) => {
+      if (art.segments.length > 0) return true;
+      const sid = art.sectionId ?? '';
+      dropRow.run(opts.courseId, art.kind, sid);
+      progress(STAGE, `skipped ${art.kind}${sid ? `/${sid}` : ''}: the script has no segments`);
+      return false;
+    });
+    const ordered = [...withScript].sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
 
     if (!(await omnivoiceReady(url))) {
       for (const art of ordered) {
