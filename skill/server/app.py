@@ -538,10 +538,28 @@ def _season(slug: str) -> dict:
     return {"slug": slug, "title": d.get("title") or "", "titleIt": d.get("titleIt") or d.get("title") or slug, "episodes": eps}
 
 
+SUPERSEDED = GEN / "chiron-library" / "superseded.json"
+
+
+def _superseded_map() -> dict:
+    """slug -> {"by": <finished lesson slug>, "note": str, "approved": date}. Read from SUPERSEDED."""
+    try:
+        return json.loads(SUPERSEDED.read_text())
+    except Exception:
+        return {}
+
+
 def _recovery(slug: str) -> dict:
     """What already exists for a lesson (from disk + the per-lesson SQLite audio_clips table) — so a
     retry can reuse it and never redo work. Drives the 🔥 needs-rebake pill + the recovery message."""
     out = GEN / slug
+    sup = _superseded_map().get(slug)
+    if sup:
+        # The topic is covered by another finished lesson, so this one is no longer a failure to fix.
+        return {"slug": slug, "superseded_by": sup.get("by"), "text": (out / "lesson.html").exists(),
+                "breakdown": False, "scripts": False, "audio_expected": False,
+                "clips_done": 0, "clips_total": 0, "clips_failed": 0,
+                "audio_complete": True, "needs_rebake": False, "missing": []}
     if not out.is_dir() and (GEN / f"{slug}.season.json").exists():
         # a Pimsleur season: the job slug names the season; its episodes are <slug>-NN-<name>/, each with one drill MP3
         eps = _season_episodes(slug)
@@ -1834,11 +1852,36 @@ def activity(limit: int = 100):
         r = _rk.get(j.get("status"), 0)
         if sl not in _best or r > _best[sl]:
             _best[sl] = r
-    _true_err = sum(1 for r in _best.values() if r == 0)
+    _sup = _superseded_map()
+    _true_err = sum(1 for sl, r in _best.items() if r == 0 and sl not in _sup)
     _true_done = sum(1 for r in _best.values() if r >= 5)   # ready or published
     return {"active": active, "history": history, "paused": _GEN_PAUSED, "pool": list(_PRIMARY_POOL),
             "resolved": _resolved_pool(), "local_model": _LOCAL_MODEL, "bake": bake,
-            "counts": {"active": len(active), "done": _true_done, "error": _true_err}}
+            "counts": {"active": len(active), "done": _true_done, "error": _true_err,
+                       "superseded": sum(1 for sl, r in _best.items() if r == 0 and sl in _sup)}}
+
+
+@app.get("/superseded")
+def superseded_list():
+    """Every failed lesson marked as covered by another finished lesson."""
+    return _superseded_map()
+
+
+@app.post("/superseded/{slug}")
+def superseded_set(slug: str, by: str, note: str = ""):
+    """Mark `slug` as covered by the finished lesson `by`. `by` must have a lesson page. by='' removes the mark."""
+    m = _superseded_map()
+    if not by:
+        m.pop(slug, None)
+    else:
+        if by == slug or not (GEN / by / "lesson.html").exists():
+            raise HTTPException(400, f"'{by}' is not a finished lesson (no lesson.html)")
+        m[slug] = {"by": by, "note": note, "approved": time.strftime("%Y-%m-%d")}
+    SUPERSEDED.parent.mkdir(parents=True, exist_ok=True)
+    tmp = SUPERSEDED.with_suffix(".tmp")
+    tmp.write_text(json.dumps(m, indent=2, sort_keys=True))
+    tmp.replace(SUPERSEDED)
+    return {"slug": slug, "superseded_by": m.get(slug, {}).get("by")}
 
 
 @app.post("/gen/pause")
