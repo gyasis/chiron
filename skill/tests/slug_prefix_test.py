@@ -1,6 +1,6 @@
 """slug_prefix_test — a bare lesson slug resolves to its `chiron-` folder in /jobs/{ref}/recovery.
-The test uses a temporary CHIRON_SKILL and CHIRON_GEN.
 The test uses a temporary CHIRON_SKILL folder and a temporary CHIRON_GEN folder.
+Run: ~/miniconda3/bin/python tests/slug_prefix_test.py"""
 import os, sys, tempfile, unittest
 from pathlib import Path
 
