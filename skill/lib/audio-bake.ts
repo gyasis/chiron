@@ -633,7 +633,9 @@ export async function bakeAudio(opts: AudioBakeOptions): Promise<AudioClipResult
         continue;
       }
 
-      const work = join(tmpdir(), `chiron-bake-${opts.courseId}-${art.kind}-${sid || 'x'}-${hash}`);
+      // A hash of the course id keeps the directory name under the 255-byte file-name limit for long slugs.
+      const courseKey = createHash('sha256').update(opts.courseId).digest('hex').slice(0, 12);
+      const work = join(tmpdir(), `chiron-bake-${courseKey}-${art.kind}-${sid || 'x'}-${hash}`);
       try {
         upsert.run(buildRow(opts.courseId, art, sid, hash, 'pending', {})); // mark in-flight
         mkdirSync(work, { recursive: true });
@@ -721,6 +723,9 @@ export async function bakeAudio(opts: AudioBakeOptions): Promise<AudioClipResult
           try { return existsSync(join(work, `raw${i}.wav`)) && statSync(join(work, `raw${i}.wav`)).size > 512; }
           catch { return false; }
         });
+        if (validIdx.length === 0) {
+          throw new Error(`${label}: no segment produced audio (0/${art.segments.length}), nothing to splice`);
+        }
         if (validIdx.length < art.segments.length) {
           progress(STAGE, `${label}: ⚠ skipped ${art.segments.length - validIdx.length} empty/blank segment(s) (kept ${validIdx.length}/${art.segments.length})`);
         }

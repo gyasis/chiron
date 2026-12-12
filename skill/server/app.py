@@ -578,10 +578,39 @@ def _recovery(slug: str) -> dict:
             if c is not None:
                 try: c.close()
                 except Exception: pass
-    if total == 0 and (out / "audio").exists():          # no db rows → fall back to counting mp3s
-        done = len(list((out / "audio").rglob("*.mp3")))
+    try:
+        meta = json.loads((out / "chiron.json").read_text())
+    except Exception:
+        meta = {}
+    # chiron.json "audio": "none" marks a lesson that has no audio by design.
+    if meta.get("audio") == "none":
+        return {"slug": slug, "text": text, "breakdown": breakdown, "scripts": scripts, "audio_expected": False,
+                "clips_done": 0, "clips_total": 0, "clips_failed": 0,
+                "audio_complete": True, "needs_rebake": False, "missing": []}
+    if total == 0:
+        # Lessons built outside the baker (pod101, Pimsleur-style playthroughs) record their clips in
+        # audio/manifest.json. Video lessons record the clip count in chiron.json "audioClips".
+        man = out / "audio" / "manifest.json"
+        clips = []
+        if man.exists():
+            try:
+                clips = json.loads(man.read_text()).get("clips") or []
+            except Exception:
+                clips = []
+        for c in clips:
+            total += 1
+            ap = c.get("audioPath")
+            if c.get("status") in ("done", "reused") and ap and (out / ap).exists():
+                done += 1
+            elif c.get("status") == "failed":
+                failed += 1
+            else:
+                missing.append(c.get("sectionId") or c.get("artifact") or "?")
+        if not clips and isinstance(meta.get("audioClips"), int) and meta["audioClips"] > 0:
+            total = meta["audioClips"]
+            done = min(total, len(list((out / "audio").rglob("*.mp3")))) if (out / "audio").exists() else 0
     audio_complete = total > 0 and done >= total and failed == 0
-    return {"slug": slug, "text": text, "breakdown": breakdown, "scripts": scripts,
+    return {"slug": slug, "text": text, "breakdown": breakdown, "scripts": scripts, "audio_expected": True,
             "clips_done": done, "clips_total": total, "clips_failed": failed,
             "audio_complete": audio_complete, "needs_rebake": bool(text and not audio_complete),
             "missing": missing[:12]}
