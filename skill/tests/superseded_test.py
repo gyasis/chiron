@@ -59,6 +59,11 @@ class T(unittest.TestCase):
         after = self.c.get("/activity").json()["counts"]
         self.assertEqual((before["error"], after["error"], after["superseded"]), (2, 1, 1))
 
+    def test_rebake_pending_is_not_an_error(self):
+        A.JOBS.clear()
+        A.JOBS["j1"] = {"id": "j1", "slug": "chiron-t-parked", "status": "rebake-pending"}
+        self.assertEqual(self.c.get("/activity").json()["counts"]["error"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

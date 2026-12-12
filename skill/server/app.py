@@ -1843,7 +1843,9 @@ def activity(limit: int = 100):
     # TRUE per-LESSON counts (dedup by slug): a lesson only counts as "failed" if NO row for it ever
     # reached a better state. A stale 'error' row left over from an attempt that later succeeded on retry
     # must NOT inflate the failure count (that made "3 real failures" read as "23 failing").
-    _rk = {"published": 6, "ready": 5, "running": 4, "baking": 4, "queued": 3, "audio-failed": 2, "cancelled": 1, "error": 0}
+    # rebake-pending: the text is finished and only the audio waits, so it is not a generation error.
+    _rk = {"published": 6, "ready": 5, "running": 4, "baking": 4, "queued": 3, "audio-failed": 2, "rebake-pending": 2,
+           "cancelled": 1, "error": 0}
     _best = {}
     for j in JOBS.values():
         sl = j.get("slug")
