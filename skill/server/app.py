@@ -1395,7 +1395,15 @@ _resume_queued_generations()   # recover generations interrupted / still queued 
 
 
 def _slug_of(ref: str) -> str:
-    return JOBS[ref]["slug"] if ref in JOBS else ref
+    """A job id or a lesson slug → the lesson's folder name. Lesson folders carry a `chiron-` prefix,
+    so a bare slug resolves to `chiron-<slug>` when only the prefixed folder or season exists."""
+    if ref in JOBS:
+        return JOBS[ref]["slug"]
+    if not ref.startswith("chiron-") and not (GEN / ref).exists() and not (GEN / f"{ref}.season.json").exists():
+        pre = f"chiron-{ref}"
+        if (GEN / pre).is_dir() or (GEN / f"{pre}.season.json").exists():
+            return pre
+    return ref
 
 
 def _job_for_slug(slug: str, domain: str | None = None) -> dict:
