@@ -48,14 +48,14 @@ _BAKE_Q: "_queuemod.Queue" = _queuemod.Queue()   # rebakes queue here; one worke
 _GEN_Q: "_queuemod.Queue" = _queuemod.Queue()    # GENERATION queue — Chiron (the server) owns concurrency,
 GEN_CONC = int(os.environ.get("CHIRON_GEN_CONC", "6") or 6)  # not the client. Clients push all; N workers drain.
 # PARALLEL-PROVIDER SPREAD: round-robin each generation's PRIMARY across providers so a big batch doesn't
-# hammer one into a 429. Each lesson keeps its full fallback ladder (local/gemma4:12b → deepseek-v4-flash →
-# gpt-5-mini) if its primary hiccups. NO GEMINI here (cost, 2026-07-27): gemini/gemini-flash-latest was the
+# hammer one into a 429. The default pool is deepseek-flash@latest alone. Each lesson keeps its fallback ladder
+# (local/gemma4:12b → deepseek-flash@latest) if its primary hiccups. NO GEMINI here (cost, 2026-07-27): gemini/gemini-flash-latest was the
 # rung-2 primary → ~1/3 of a batch generated entirely on paid Gemini. Removed. Set CH_PRIMARY_ROTATION to
 # re-add it deliberately, or to steer fully local (e.g. "local/gemma4:12b,glm@latest,deepseek-flash@latest").
 # Pool entries stay as ALIASES (glm@latest) so they track the live catalog; the chains resolve them per call
 # (chains/chiron_models.py). glm-5.1 + deepseek-v4-flash were retired 2026-09-25 while hard-coded here.
 _PRIMARY_POOL = [m.strip() for m in os.environ.get(
-    "CH_PRIMARY_ROTATION", "glm@latest,deepseek-flash@latest,gpt-5-mini").split(",") if m.strip()]
+    "CH_PRIMARY_ROTATION", "deepseek-flash@latest").split(",") if m.strip()]
 _PRIMARY_I = [0]
 # LOCAL option: `local/<model>` routes through the Atelier governor (Mac ollama, zero cloud tokens).
 # Surfaced to the UI (a "🏠 Local" pill) so a batch can be steered fully local. Base+model via env
