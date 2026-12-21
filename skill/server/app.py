@@ -49,7 +49,7 @@ _GEN_Q: "_queuemod.Queue" = _queuemod.Queue()    # GENERATION queue — Chiron (
 GEN_CONC = int(os.environ.get("CHIRON_GEN_CONC", "6") or 6)  # not the client. Clients push all; N workers drain.
 # PARALLEL-PROVIDER SPREAD: round-robin each generation's PRIMARY across providers so a big batch doesn't
 # hammer one into a 429. The default pool is deepseek-flash@latest alone. Each lesson keeps its fallback ladder
-# (local/gemma4:12b → deepseek-flash@latest) if its primary hiccups. NO GEMINI here (cost, 2026-07-27): gemini/gemini-flash-latest was the
+# (gemma4:31b cloud → deepseek-flash@latest → local/gemma4:12b) if its primary hiccups. NO GEMINI here (cost, 2026-07-27): gemini/gemini-flash-latest was the
 # rung-2 primary → ~1/3 of a batch generated entirely on paid Gemini. Removed. Set CH_PRIMARY_ROTATION to
 # re-add it deliberately, or to steer fully local (e.g. "local/gemma4:12b,glm@latest,deepseek-flash@latest").
 # Pool entries stay as ALIASES (glm@latest) so they track the live catalog; the chains resolve them per call

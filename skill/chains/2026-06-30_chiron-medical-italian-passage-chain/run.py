@@ -84,9 +84,9 @@ def ollama(model: str, temperature: float = 0.4) -> dict:
 
 
 # Model FALLBACK ladder: when the primary can't produce valid JSON after its repairs, try the next model.
-# Default: local/gemma4:12b → deepseek-flash@latest (Ollama Cloud).
+# Default: gemma4:31b (Ollama Cloud) → deepseek-flash@latest → local/gemma4:12b (slow, last resort).
 # Claude is intentionally absent (no Anthropic key on this box). gpt-* entries auto-dropped if no OpenAI key.
-_FB = [m.strip() for m in os.environ.get("CH_MODEL_FALLBACKS", "local/gemma4:12b,deepseek-flash@latest").split(",") if m.strip()]
+_FB = [m.strip() for m in os.environ.get("CH_MODEL_FALLBACKS", "gemma4:31b,deepseek-flash@latest,local/gemma4:12b").split(",") if m.strip()]
 FALLBACKS = [m for m in _FB if not (m.startswith("gpt-") and not OPENAI_KEY) and not (m.startswith("gemini") and not GEMINI_KEY) and not (m.startswith("local/") and not os.environ.get("CH_LOCAL_BASE"))]
 
 
