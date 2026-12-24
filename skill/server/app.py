@@ -3013,8 +3013,7 @@ async def ask_embed(request: Request):
     cross-origin. Resolution mirrors the corpus builder so query and corpus use
     the SAME endpoint by default — embedder parity is not optional, a mismatch
     makes similarity meaningless rather than merely worse."""
-    # The GPU embed service, NOT ollama: ollama's llama.cpp CUDA backend emits
-    # NaN for bge-m3 and silently falls back to CPU. Corpus and query must also
+    # The embed service calls bge-m3 on the Mac Studio. Corpus and query must
     # share one embedder — parity is what makes cosine mean anything.
     base = (os.environ.get("CHIRON_EMBED_URL") or "http://127.0.0.1:8913").rstrip("/")
     body = await request.body()

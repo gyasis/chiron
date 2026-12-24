@@ -1,141 +1,39 @@
 #!/usr/bin/env python3
-"""GPU embedding service — ollama-compatible, PyTorch underneath.
+"""Chiron embed service — bge-m3 vectors from the Mac Studio, plus whole-corpus search.
 
-WHY THIS EXISTS
----------------
-ollama cannot run bge-m3 on this GPU. Its llama.cpp CUDA backend produces NaN
-embeddings, and when that happens ollama SILENTLY FALLS BACK TO CPU — the API
-keeps working, just 24x slower, while the log still claims "offloaded 25/25
-layers to GPU". Measured on an RTX 2060:
+This process loads no model and needs no GPU. It sends text to bge-m3 on the Mac Studio through the
+Atelier governor, and it keeps the stored lesson vectors in memory to search them.
 
-    ollama   GPU -> NaN -> silent CPU fallback -> 0.65/sec -> 11.0 hours
-    torch    GPU -> 0 NaNs                     -> 12.9/sec -> 28 minutes
+ONE EMBEDDER
+------------
+A corpus embedded with one model and queried with another gives meaningless similarity, and cosine still
+returns plausible numbers. The corpus build (build-library-vectors.mjs), the card index and /ask/embed all
+call this service, so they share one embedder. `--model` is the name that the stored index carries;
+`--upstream-model` is the tag that serves the same weights on the Mac.
 
-Same card, same model. So the embedding path bypasses llama.cpp entirely.
+    embed_server.py [--port 8913] [--model BAAI/bge-m3]
+                    [--upstream URL] [--upstream-model bge-m3:latest]
 
-WHY A SERVICE RATHER THAN A SCRIPT
-----------------------------------
-Embedder parity is the constraint that shapes this. A corpus embedded with one
-model and queried with another produces meaningless similarity — silently, since
-cosine still returns plausible numbers. GGUF and HF weights of the SAME model
-differ enough to matter. One service therefore answers BOTH the corpus build
-(build-library-vectors.mjs) and query time (/ask/embed), so the two cannot drift
-apart by construction rather than by discipline.
+    POST /api/embed  {"input": "..." | [...]}  -> {"embeddings": [[...]], "model": ...}   (unit length)
+    POST /api/search {"query": "...", "scope": "all", "k": 8, "lessons": [...]} -> {"hits": [...]}
+    GET  /healthz    -> upstream, last error, search domains, counters (does not call the Mac)
 
-It speaks ollama's /api/embed contract exactly, so nothing calling it needs to
-know it changed.
-
-    embed_server.py [--port 8913] [--model BAAI/bge-m3] [--device cuda]
-                    [--idle-unload 600] [--preload]
-
-    POST /api/embed  {"model": "...", "input": "..." | [...]}
-                  -> {"embeddings": [[...]], "model": ..., "device": ...}
-    POST /api/load   {"pin": true}  load now; a pinned model stays until /api/unload
-    POST /api/unload               free the GPU now; the next call loads again
-    GET  /healthz -> loaded, pinned, idle seconds, GPU MiB, device, dim, counters
-
-WHY ON DEMAND
--------------
-The GPU on this box is small and shared. The server starts without the model.
-It loads the model on the first call (about 20 s cold). It unloads the model
-after --idle-unload seconds without use, so other work can use the GPU. `chiron-embed on|off|status` (~/.local/bin) is the manual switch.
+If the Mac does not answer, the request returns 502 with the reason. The service stays up.
 """
-import argparse, json, os, sys, threading, time
+import argparse, json, math, os, sys, threading, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-
-os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--port", type=int, default=int(os.environ.get("CHIRON_EMBED_PORT", 8913)))
 ap.add_argument("--model", default=os.environ.get("CHIRON_EMBED_MODEL", "BAAI/bge-m3"))
-ap.add_argument("--device", default=os.environ.get("CHIRON_EMBED_DEVICE", "cuda"))
-ap.add_argument("--batch", type=int, default=int(os.environ.get("CHIRON_EMBED_BATCH", 16)))
-# fp16 is the useful precision step on this class of card. NOT fp8/fp4: those
-# need Ada (SM89) / Blackwell tensor cores; on Turing they are emulated and end
-# up SLOWER. int8 is Turing's real low-precision path if fp16 is ever not enough.
-ap.add_argument("--dtype", default=os.environ.get("CHIRON_EMBED_DTYPE", "float16"),
-                choices=["float32", "float16", "bfloat16"])
-# The model sits in GPU memory only while it is in use. It loads on the first
-# call (or POST /api/load) and unloads after this many idle seconds, so other
-# work can use the GPU. 0 keeps it loaded. A pinned load ignores the timer.
-ap.add_argument("--idle-unload", type=int, default=int(os.environ.get("CHIRON_EMBED_IDLE_UNLOAD", 600)))
-ap.add_argument("--preload", action="store_true", help="load the model at startup (pinned)")
+ap.add_argument("--upstream", default=os.environ.get("CHIRON_EMBED_UPSTREAM", ""))
+ap.add_argument("--upstream-model", default=os.environ.get("CHIRON_EMBED_UPSTREAM_MODEL", "bge-m3:latest"))
+ap.add_argument("--batch", type=int, default=int(os.environ.get("CHIRON_EMBED_BATCH", 32)))
 args = ap.parse_args()
+if not args.upstream:
+    sys.exit("embed_server: set CHIRON_EMBED_UPSTREAM (or --upstream) to the governor's Ollama URL")
 
-import torch
-from sentence_transformers import SentenceTransformer
-
-if args.device == "cuda" and not torch.cuda.is_available():
-    # Fail loudly rather than quietly running 24x slower — the silent CPU
-    # fallback is the exact failure this service exists to avoid repeating.
-    sys.stderr.write("cuda requested but torch.cuda.is_available() is False.\n"
-                     "Refusing to fall back silently. Pass --device cpu to accept it.\n")
-    sys.exit(2)
-
-DT = {"float32": torch.float32, "float16": torch.float16, "bfloat16": torch.bfloat16}[args.dtype]
-# fp16 vs fp32 changes a vector by ~1e-3, an order of magnitude BELOW the int8
-# storage step (1/127 ~ 8e-3) the sidecar already applies. So vectors embedded
-# at either precision stay mutually comparable — this is not a parity break.
-MODEL = None
-DIM = None
-PINNED = False
-LAST_USE = 0.0
-LOAD_SECONDS = None
-LOCK = threading.Lock()          # one GPU, one batch at a time; also guards load/unload
-
-
-def _load_locked():
-    """Load the model. Caller holds LOCK."""
-    global MODEL, DIM, LOAD_SECONDS
-    if MODEL is not None:
-        return
-    t0 = time.time()
-    sys.stderr.write(f"loading {args.model} on {args.device} …\n")
-    MODEL = SentenceTransformer(args.model, device=args.device,
-                                model_kwargs={"torch_dtype": DT} if args.device == "cuda" else None)
-    DIM = MODEL.get_sentence_embedding_dimension()
-    LOAD_SECONDS = round(time.time() - t0, 1)
-    sys.stderr.write(f"ready in {LOAD_SECONDS}s · dim={DIM} · batch={args.batch} · {args.dtype}\n")
-
-
-def _unload_locked(reason):
-    """Drop the model and return its GPU memory. Caller holds LOCK."""
-    global MODEL, PINNED
-    if MODEL is None:
-        return False
-    MODEL = None
-    PINNED = False
-    import gc
-    gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
-    sys.stderr.write(f"unloaded ({reason})\n")
-    return True
-
-
-def _idle_watch():
-    while True:
-        time.sleep(30)
-        if args.idle_unload <= 0:
-            continue
-        with LOCK:
-            if MODEL is not None and not PINNED and time.time() - LAST_USE > args.idle_unload:
-                _unload_locked(f"idle {args.idle_unload}s")
-
-
-def _vram_mib():
-    if not torch.cuda.is_available():
-        return 0
-    return round(torch.cuda.memory_reserved() / 2**20)
-
-# E5-family models are trained with ASYMMETRIC prefixes and lose several points
-# without them: a question must be prefixed "query: " and a document "passage: ".
-# Omitting them does not error -- it just quietly retrieves worse, which would
-# make a small model look worse than it is and corrupt an A/B comparison.
-# BGE-family models do NOT want a passage prefix, so this is per-model.
-E5 = "e5" in args.model.lower()
-PREFIX = {"query": "query: ", "passage": "passage: "} if E5 else {"query": "", "passage": ""}
-sys.stderr.write(f"prefixes: {'e5-style (query:/passage:)' if E5 else 'none (bge-style)'}\n")
+UPSTREAM_TIMEOUT_S = 50          # below the 60 s that the callers wait, so they get the reason
 
 # ── whole-corpus search, server-side ────────────────────────────────────────
 # The browser searches a DOMAIN shard locally (fast, no round trip). It cannot
@@ -190,31 +88,55 @@ def _load_shards():
         sys.stderr.write(f"search ready: {sum(len(v[0]) for v in SHARDS.values()):,} vectors "
                          f"across {len(SHARDS)} domains · {len(PASSAGES):,} passages\n")
 
-STATS = {"requests": 0, "vectors": 0, "nan_rejected": 0, "loads": 0}
+STATS = {"requests": 0, "vectors": 0, "nan_rejected": 0, "upstream_errors": 0}
+STATS_LOCK = threading.Lock()
+LAST_ERROR = None
 
 
-def embed(texts, kind="passage"):
-    global LAST_USE
-    pre = PREFIX.get(kind, "")
-    if pre:
-        texts = [pre + t for t in texts]
-    with LOCK:
-        if MODEL is None:
-            _load_locked()
-            STATS["loads"] += 1
-        v = MODEL.encode(texts, batch_size=args.batch,
-                         normalize_embeddings=True, show_progress_bar=False)
-        LAST_USE = time.time()
-    out = v.tolist()
-    # NaN is exactly how the ollama path failed. Catch it here rather than
-    # letting a poisoned vector reach the corpus, where it would silently
-    # corrupt every similarity it takes part in.
-    bad = [i for i, row in enumerate(out) if any(x != x for x in row)]
-    if bad:
-        STATS["nan_rejected"] += len(bad)
-        raise ValueError(f"model produced NaN for {len(bad)} of {len(out)} inputs")
-    STATS["requests"] += 1
-    STATS["vectors"] += len(out)
+class UpstreamError(RuntimeError):
+    """The Mac Studio did not return usable vectors."""
+
+
+def _count(**inc):
+    with STATS_LOCK:
+        for k, n in inc.items():
+            STATS[k] += n
+
+
+def _upstream(texts):
+    req = urllib.request.Request(f"{args.upstream.rstrip('/')}/api/embed",
+                                 json.dumps({"model": args.upstream_model, "input": texts}).encode(),
+                                 {"content-type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=UPSTREAM_TIMEOUT_S) as r:
+            rows = json.load(r).get("embeddings") or []
+    except urllib.error.HTTPError as e:
+        raise UpstreamError(f"{args.upstream_model}: HTTP {e.code} {e.read(200).decode(errors='replace')}") from e
+    except (OSError, ValueError) as e:
+        raise UpstreamError(f"{args.upstream_model}: {type(e).__name__}: {e}") from e
+    if len(rows) != len(texts):
+        raise UpstreamError(f"{args.upstream_model}: asked for {len(texts)} vectors, got {len(rows)}")
+    return rows
+
+
+def embed(texts):
+    global LAST_ERROR
+    out = []
+    try:
+        for i in range(0, len(texts), args.batch):
+            for row in _upstream(texts[i:i + args.batch]):
+                norm = math.sqrt(sum(x * x for x in row))
+                # A NaN or zero vector would corrupt every similarity it takes part in.
+                if not math.isfinite(norm) or norm == 0:
+                    _count(nan_rejected=1)
+                    raise UpstreamError(f"{args.upstream_model}: returned an unusable vector")
+                out.append([x / norm for x in row])
+    except UpstreamError as e:
+        _count(upstream_errors=1)
+        LAST_ERROR = {"at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "error": str(e)}
+        sys.stderr.write(f"upstream error: {e}\n")
+        raise
+    _count(requests=1, vectors=len(out))
     return out
 
 
@@ -235,40 +157,10 @@ class H(BaseHTTPRequestHandler):
         self._send(404, {"error": "not found"})
 
     def _state(self):
-        loaded = MODEL is not None
-        return {
-            "ok": True, "model": args.model, "dim": DIM, "device": args.device, "dtype": args.dtype,
-            "loaded": loaded, "pinned": PINNED,
-            "idle_s": round(time.time() - LAST_USE) if loaded and LAST_USE else None,
-            "idle_unload_s": args.idle_unload, "load_seconds": LOAD_SECONDS,
-            "cuda_in_use": loaded and args.device == "cuda" and torch.cuda.is_available(),
-            "prefixes": PREFIX,
-            "search_domains": {d: len(v[0]) for d, v in SHARDS.items()},
-            "vram_mib": _vram_mib(),
-            **STATS,
-        }
+        return {"ok": True, "model": args.model, "upstream": args.upstream, "upstream_model": args.upstream_model,
+                "last_error": LAST_ERROR, "search_domains": {d: len(v[0]) for d, v in SHARDS.items()}, **STATS}
 
     def do_POST(self):
-        global PINNED, LAST_USE
-        if self.path.startswith("/api/load"):
-            # The "on" button: load now and keep it loaded until /api/unload.
-            try:
-                n = int(self.headers.get("content-length", 0))
-                req = json.loads(self.rfile.read(n) or b"{}")
-                with LOCK:
-                    if MODEL is None:
-                        _load_locked()
-                        STATS["loads"] += 1
-                    PINNED = bool(req.get("pin", True))
-                    LAST_USE = time.time()
-                return self._send(200, self._state())
-            except Exception as e:
-                return self._send(500, {"error": f"{type(e).__name__}: {e}"})
-        if self.path.startswith("/api/unload"):
-            # The "off" button: free the GPU now. The next call loads it again.
-            with LOCK:
-                _unload_locked("requested")
-            return self._send(200, self._state())
         if self.path.startswith("/api/search"):
             try:
                 import numpy as np
@@ -290,7 +182,7 @@ class H(BaseHTTPRequestHandler):
                 doms = [d for d in doms if d in SHARDS]
                 if not doms:
                     return self._send(404, {"error": f"no vectors for scope {scope}"})
-                qv = np.asarray(embed([q], "query")[0], dtype=np.float32)
+                qv = np.asarray(embed([q])[0], dtype=np.float32)
                 hits = []
                 for d in doms:
                     ids, mat = SHARDS[d]
@@ -317,6 +209,8 @@ class H(BaseHTTPRequestHandler):
                 hits.sort(key=lambda h: -h["score"])
                 return self._send(200, {"hits": hits[:k], "scope": scope, "searched": doms,
                                         "focused": sorted(focus) if focus else None})
+            except UpstreamError as e:
+                return self._send(502, {"error": str(e)})
             except Exception as e:
                 return self._send(500, {"error": f"{type(e).__name__}: {e}"})
         if not self.path.startswith("/api/embed"):
@@ -329,15 +223,9 @@ class H(BaseHTTPRequestHandler):
                 texts = [texts]
             if not texts:
                 return self._send(400, {"error": "no input"})
-            # input_type lets the caller say whether this is a question or a
-            # document. Defaults to "passage" -- the corpus build is the bulk of
-            # the traffic; /ask/embed passes "query".
-            kind = req.get("input_type", "passage")
-            return self._send(200, {"embeddings": embed(texts, kind),
-                                    "model": args.model, "device": args.device,
-                                    "input_type": kind})
-        except ValueError as e:
-            self._send(500, {"error": str(e)})
+            return self._send(200, {"embeddings": embed(texts), "model": args.model})
+        except UpstreamError as e:
+            self._send(502, {"error": str(e)})
         except Exception as e:
             self._send(500, {"error": f"{type(e).__name__}: {e}"})
 
@@ -350,15 +238,7 @@ try:
 except Exception as e:
     sys.stderr.write(f"search unavailable ({type(e).__name__}: {e}) — /api/embed still works\n")
 
-if args.preload:
-    with LOCK:
-        _load_locked()
-        STATS["loads"] += 1
-        PINNED = True
-threading.Thread(target=_idle_watch, daemon=True).start()
-
 srv = ThreadingHTTPServer(("127.0.0.1", args.port), H)
-sys.stderr.write(f"listening on http://127.0.0.1:{args.port}  (POST /api/embed /api/search /api/load "
-                 f"/api/unload, GET /healthz) · model {'loaded' if MODEL is not None else 'loads on demand'}"
-                 f" · idle unload {args.idle_unload}s\n")
+sys.stderr.write(f"listening on http://127.0.0.1:{srv.server_port}  (POST /api/embed /api/search, GET /healthz)"
+                 f" · {args.upstream_model} at {args.upstream}\n")
 srv.serve_forever()

@@ -88,7 +88,7 @@ There are no commits and no Chiron memory files in this window. Neither source s
 |---|---|---|
 | chiron-server | :8911 | generate / review / download API + library |
 | chiron-tutor | :8912 | PromptChain page tutor, switchable models + Harrison's |
-| chiron-embed | :8913 | GPU bge-m3 vectors for Ask |
+| chiron-embed | :8913 | bge-m3 vectors from the Mac Studio, and lesson search for Ask |
 | chiron-lessons | :8910 | static lesson server (serves `~/Documents/generated`) |
 | chiron-hub | HTTPS | LAN catalog, phone PWA sync |
 | chiron-tutor-prototype | :7220 | pronunciation-calibration prototype |
