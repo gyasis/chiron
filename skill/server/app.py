@@ -221,8 +221,12 @@ def _rebuild_catalog() -> tuple[bool, str]:
 
 def _bundle_lesson(slug: str) -> None:
     """Package one lesson → chiron-library/lessons/<slug>.chiron (+ lessons.json upsert) so it's downloadable."""
-    subprocess.run(["node", str(SKILL / "scripts" / "build-hub-catalog.mjs"), "--only", slug],
-                   cwd=str(SKILL), capture_output=True)
+    slug = slug.replace("/", "-")   # the bundler names a nested lesson with dashes
+    r = subprocess.run(["node", str(SKILL / "scripts" / "build-hub-catalog.mjs"), "--only", slug],
+                       cwd=str(SKILL), capture_output=True, text=True)
+    if "bundled: 1 " not in r.stdout:   # the script exits 0 when it skips or fails a lesson
+        print(f"[chiron] library copy of {slug} not refreshed: {(r.stderr + r.stdout).strip()[-400:]}",
+              file=sys.stderr, flush=True)
 
 
 def _write_status(out: Path, job: dict, status: str) -> None:
@@ -1126,6 +1130,10 @@ def _run_bake(job: dict, out: Path) -> None:
             job["audio_error"] = True            # …the audio failure surfaces via the card's 'needs rebaking' pill
     else:
         _write_status(out, job, "staged")
+    # The Library opens the bundled copy when a lesson has one, so the new clips must reach that copy too.
+    # This runs before the clip-count stamp below, because the bundler writes its own count.
+    if (GEN / "chiron-library" / "lessons" / (job["slug"].replace("/", "-") + ".chiron")).exists():
+        _bundle_lesson(job["slug"])
     # Keep the catalog's audio badge in lockstep with the live clip count (else a fully re-baked, already
     # published lesson keeps showing a stale "Bake audio" / wrong count). Merge clips_done into chiron.json.
     try:
