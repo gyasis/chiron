@@ -102,7 +102,7 @@ class Chain(unittest.TestCase):
         self.assertEqual([c[1] for c in s.calls[:3]], [chain.MODEL_FAST, chain.MODEL_THINK, chain.MODEL_FAST])
         by = {c[0]: c[1] for c in s.calls[3:]}
         self.assertEqual(by, {"teach_item": chain.MODEL_STRUCT, "diagram": chain.MODEL_STRUCT, "teach_shared": chain.MODEL_THINK})
-        self.assertEqual(chain.MODEL_STRUCT, "mistral-large-3:675b-cloud")      # structure runs on the no-thinking model
+        self.assertEqual(chain.MODEL_STRUCT, "deepseek-v4.1-flash:cloud")      # structure runs with thinking off
         self.assertEqual(r["kind"], "new_request")
         c = r["content"]
         self.assertEqual(len(chain._SPEAK.findall(c)), 1)                      # a SPEAK block the model wrote is dropped; the system adds one
@@ -298,10 +298,11 @@ class Chain(unittest.TestCase):
             for _ in range(2):
                 with self.assertRaises(chain.ModelReplyError):
                     asyncio.run(chain._chat("m", "s", "u"))
-            text, m = asyncio.run(chain._chat("m", "s", "u"))
+            text, m = asyncio.run(chain._chat(chain.MODEL_THINK, "s", "u"))
             self.assertEqual((text, m["done_reason"]), ("ok", "stop"))
             for body in sent:
-                self.assertFalse({"think", "reasoning_effort", "max_tokens", "num_predict", "num_ctx"} & set(body))
+                self.assertFalse({"reasoning_effort", "max_tokens", "num_predict", "num_ctx"} & set(body))
+                self.assertEqual(body.get("think"), None if body["model"] == chain.MODEL_THINK else False)
                 self.assertFalse({"num_predict", "num_ctx", "max_tokens"} & set(body.get("options", {})))
         finally:
             chain.httpx.AsyncClient = real
