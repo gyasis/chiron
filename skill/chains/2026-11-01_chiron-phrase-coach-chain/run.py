@@ -13,24 +13,24 @@ runs its own BUILD -> CHECK pipeline concurrently; its Italian line is emitted f
 in order, then the shared teaching, then SPEAK and the hidden blocks last); coach() folds it for stream:false and the tests.
 
 Steps, sharing one per-call state:
-  1 UNDERSTAND  (mistral, JSON)      classify the latest turn: new_request | attempt | question | drill; for a new
+  1 UNDERSTAND  (deepseek, JSON)     classify the latest turn: new_request | attempt | question | drill; for a new
                                      request extract the list of phrases (one per numbered entry), situation,
                                      listener, default register, nuance
   2 BUILD       (glm, JSON)          ONE call builds all N phrases: items[{it, register, variants, literal_trap}]
-  3 CHECK       (mistral, JSON)      ONE call reviews all N. Flagged items only are re-asked of BUILD (once)
+  3 CHECK       (deepseek, JSON)     ONE call reviews all N. Flagged items only are re-asked of BUILD (once)
   4 TEACH/COACH (glm, markdown)      new_request -> per-phrase "How it's built" + pattern lesson; attempt ->
                                      coaching; question -> short answer. For new_request and attempt a DIAGRAM
-                                     call (glm, JSON) annotates the Italian token by token; for new_request it
+                                     call (deepseek, JSON) annotates the Italian token by token; for new_request it
                                      runs concurrently with TEACH. A DIAGRAM failure drops the diagram, never the reply.
 Steps 2 and 3 pass through for an attempt or a question. A drill makes no TEACH call: the reply is one line plus a
 fenced `drill` block the page recognises, and the page opens its live drill.
 
 Models go through the Atelier governor's Ollama route (/api/chat), the same hop mock_oral uses. glm runs with
-thinking on (its dossier: think:false leaks reasoning into content), so no think flag is sent and only
-`message.content` is read. mistral-large-3 has no thinking capability and gets no think flag either.
+thinking on (its dossier: think:false leaks reasoning into content), so it gets no think flag and only
+`message.content` is read. Every other model is called with think:false, which deepseek-v4.1-flash honours.
 No token caps are sent. A reply whose done_reason is not "stop", or whose content is empty, is a failure.
 
-Env: ATELIER_GOVERNOR ; CH_PHRASE_MODEL_THINK (glm tag) ; CH_PHRASE_MODEL_FAST (mistral tag) ; CH_PHRASE_READ_S.
+Env: ATELIER_GOVERNOR ; CH_PHRASE_MODEL_THINK (glm tag) ; CH_PHRASE_MODEL_FAST (deepseek tag) ; CH_PHRASE_READ_S.
 """
 import asyncio, json, os, re, sys, time
 from pathlib import Path
@@ -45,7 +45,7 @@ GOVERNOR = os.environ.get("ATELIER_GOVERNOR", "http://localhost:8799/llm/ollama"
 # Tags are checked against the governor's /api/show before first use; they are not resolved through
 # chiron_models because that resolver maps bare cloud ids, while these are the governor's own tags.
 MODEL_THINK = os.environ.get("CH_PHRASE_MODEL_THINK", "glm-5.3:cloud")                 # BUILD, TEACH, COACH
-MODEL_FAST = os.environ.get("CH_PHRASE_MODEL_FAST", "mistral-large-3:675b-cloud")      # UNDERSTAND, CHECK
+MODEL_FAST = os.environ.get("CH_PHRASE_MODEL_FAST", "deepseek-v4.1-flash:cloud")       # UNDERSTAND, CHECK
 MODEL_STRUCT = os.environ.get("CH_PHRASE_MODEL_STRUCT", MODEL_FAST)                    # HOW-IT'S-BUILT, DIAGRAM (structure, no thinking)
 READ_S = float(os.environ.get("CH_PHRASE_READ_S", "170"))
 HISTORY_TURNS = 8
@@ -126,6 +126,8 @@ async def _chat(tag: str, system: str, user: str) -> tuple[str, dict]:
     """One non-streamed /api/chat call. Returns (content, meta); raises ModelReplyError on a bad completion."""
     body = {"model": tag, "stream": False, "options": {"temperature": 0.4},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
+    if tag != MODEL_THINK:
+        body["think"] = False
     t0 = time.time()
     async with httpx.AsyncClient(timeout=httpx.Timeout(connect=5.0, read=READ_S, write=30.0, pool=5.0)) as client:
         await _ensure_model(client, tag)

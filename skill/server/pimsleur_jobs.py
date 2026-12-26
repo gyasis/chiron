@@ -63,7 +63,7 @@ def derive_topic(phrases: list[dict]) -> str:
     return "Coach phrases: " + " / ".join(short(p) for p in phrases[:2])
 
 
-TOPIC_MODEL = os.environ.get("CH_PHRASE_MODEL_FAST", "mistral-large-3:675b-cloud")     # same fast model as the coach's UNDERSTAND
+TOPIC_MODEL = os.environ.get("CH_PHRASE_MODEL_FAST", "deepseek-v4.1-flash:cloud")     # same fast model as the coach's UNDERSTAND
 TOPIC_SYS = ("You name audio language-course seasons. You are given the phrases an English-speaking learner wants to drill in Italian. "
              "Reply with ONLY a short Italian title of 3 to 7 words naming the situation they share, for example: Primo giorno di "
              "specializzazione. No quotes, no trailing punctuation, no explanation.")
@@ -76,7 +76,7 @@ def suggest_topic(phrases: list[dict]) -> str:
     Raises when the model does not answer with a usable one-line title."""
     import httpx
     user = "\n".join(f"- {p.get('en') or p['it']}  ({p['it']})" for p in phrases[:12])
-    body = {"model": TOPIC_MODEL, "stream": False, "options": {"temperature": 0.3},
+    body = {"model": TOPIC_MODEL, "stream": False, "think": False, "options": {"temperature": 0.3},
             "messages": [{"role": "system", "content": TOPIC_SYS}, {"role": "user", "content": user}]}
     r = httpx.post(f"{local_models.GOVERNOR}/api/chat", json=body, timeout=httpx.Timeout(connect=5.0, read=30.0, write=10.0, pool=5.0),
                    headers={"X-Governor-Max-Seconds": "30"})
