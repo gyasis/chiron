@@ -65,7 +65,7 @@ When emitting `lesson.html`, the parent agent **MUST**:
    component CSS.
 
 **Reference output that satisfies the contract:**
-`~/dev/projects/chiron/lessons/klinefelter-syndrome-2026-05-03/lesson.html`
+`~/Documents/code/chiron/lessons/klinefelter-syndrome-2026-05-03/lesson.html`
 
 **Why blocking:** The 2026-05-03 Klinefelter lesson initially shipped with
 hardcoded dark colors and bypassed the entire theme system. This rule prevents
